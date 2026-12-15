@@ -1,5 +1,5 @@
 {
-  "name": "F02 Фото поломки → диагноз ИИ",
+  "name": "F02 Новая заявка → диагноз ИИ",
   "flow": [
     {
       "id": 1,
@@ -94,132 +94,265 @@
       }
     },
     {
-      "id": 4,
-      "module": "http:ActionSendData",
-      "version": 3,
-      "parameters": {
-        "handleErrors": false,
-        "useNewZLibDeCompress": true
-      },
-      "mapper": {
-        "url": "{{2.supabase_url}}/storage/v1/object/photos/{{3.data.photo_path}}",
-        "method": "get",
-        "headers": [
-          {
-            "name": "apikey",
-            "value": "{{2.supabase_key}}"
-          }
-        ],
-        "qs": [],
-        "bodyType": "",
-        "parseResponse": false,
-        "serializeUrl": false,
-        "shareCookies": false,
-        "ca": "",
-        "rejectUnauthorized": true,
-        "followRedirect": true,
-        "useQuerystring": false,
-        "gzip": true,
-        "useMtls": false,
-        "timeout": "",
-        "followAllRedirects": false,
-        "allowRedirects": true
-      },
+      "id": 9,
+      "module": "builtin:BasicRouter",
+      "version": 1,
+      "mapper": null,
       "metadata": {
         "designer": {
           "x": 900,
           "y": 0,
-          "name": "Скачать фото поломки"
+          "name": "Есть ли фото?"
         }
-      }
-    },
-    {
-      "id": 5,
-      "module": "http:ActionSendData",
-      "version": 3,
-      "parameters": {
-        "handleErrors": false,
-        "useNewZLibDeCompress": true
       },
-      "mapper": {
-        "url": "https://generativelanguage.googleapis.com/v1beta/models/{{2.gemini_model}}:generateContent",
-        "method": "post",
-        "headers": [
-          {
-            "name": "x-goog-api-key",
-            "value": "{{2.gemini_key}}"
-          }
-        ],
-        "qs": [],
-        "bodyType": "raw",
-        "parseResponse": false,
-        "serializeUrl": false,
-        "shareCookies": false,
-        "ca": "",
-        "rejectUnauthorized": true,
-        "followRedirect": true,
-        "useQuerystring": false,
-        "gzip": true,
-        "useMtls": false,
-        "timeout": "",
-        "followAllRedirects": false,
-        "allowRedirects": true,
-        "contentType": "application/json",
-        "data": "{\n  \"contents\": [{\n    \"parts\": [\n      {\"text\": \"{{3.data.prompt_json}}\"},\n      {\"inline_data\": {\"mime_type\": \"image/jpeg\", \"data\": \"{{toString(4.data; \"base64\")}}\"}}\n    ]\n  }],\n  \"generationConfig\": {\"responseMimeType\": \"application/json\", \"temperature\": 0.2}\n}"
-      },
-      "metadata": {
-        "designer": {
-          "x": 1200,
-          "y": 0,
-          "name": "Gemini: диагноз по фото"
+      "routes": [
+        {
+          "flow": [
+            {
+              "id": 4,
+              "module": "http:ActionSendData",
+              "version": 3,
+              "parameters": {
+                "handleErrors": false,
+                "useNewZLibDeCompress": true
+              },
+              "mapper": {
+                "url": "{{2.supabase_url}}/storage/v1/object/photos/{{3.data.photo_path}}",
+                "method": "get",
+                "headers": [
+                  {
+                    "name": "apikey",
+                    "value": "{{2.supabase_key}}"
+                  }
+                ],
+                "qs": [],
+                "bodyType": "",
+                "parseResponse": false,
+                "serializeUrl": false,
+                "shareCookies": false,
+                "ca": "",
+                "rejectUnauthorized": true,
+                "followRedirect": true,
+                "useQuerystring": false,
+                "gzip": true,
+                "useMtls": false,
+                "timeout": "",
+                "followAllRedirects": false,
+                "allowRedirects": true
+              },
+              "metadata": {
+                "designer": {
+                  "x": 1200,
+                  "y": -150,
+                  "name": "Скачать фото поломки"
+                }
+              },
+              "filter": {
+                "name": "Есть фото",
+                "conditions": [
+                  [
+                    {
+                      "a": "{{3.data.photo_path}}",
+                      "o": "exist"
+                    }
+                  ]
+                ]
+              }
+            },
+            {
+              "id": 5,
+              "module": "http:ActionSendData",
+              "version": 3,
+              "parameters": {
+                "handleErrors": false,
+                "useNewZLibDeCompress": true
+              },
+              "mapper": {
+                "url": "https://generativelanguage.googleapis.com/v1beta/models/{{2.gemini_model}}:generateContent",
+                "method": "post",
+                "headers": [
+                  {
+                    "name": "x-goog-api-key",
+                    "value": "{{2.gemini_key}}"
+                  }
+                ],
+                "qs": [],
+                "bodyType": "raw",
+                "parseResponse": false,
+                "serializeUrl": false,
+                "shareCookies": false,
+                "ca": "",
+                "rejectUnauthorized": true,
+                "followRedirect": true,
+                "useQuerystring": false,
+                "gzip": true,
+                "useMtls": false,
+                "timeout": "",
+                "followAllRedirects": false,
+                "allowRedirects": true,
+                "contentType": "application/json",
+                "data": "{\n  \"contents\": [{\n    \"parts\": [\n      {\"text\": \"{{3.data.prompt_json}}\"},\n      {\"inline_data\": {\"mime_type\": \"image/jpeg\", \"data\": \"{{toString(4.data; \"base64\")}}\"}}\n    ]\n  }],\n  \"generationConfig\": {\"responseMimeType\": \"application/json\", \"temperature\": 0.2}\n}"
+              },
+              "metadata": {
+                "designer": {
+                  "x": 1500,
+                  "y": -150,
+                  "name": "Gemini: диагноз по фото"
+                }
+              }
+            },
+            {
+              "id": 6,
+              "module": "http:ActionSendData",
+              "version": 3,
+              "parameters": {
+                "handleErrors": false,
+                "useNewZLibDeCompress": true
+              },
+              "mapper": {
+                "url": "{{2.supabase_url}}/rest/v1/rpc/ai_save_diagnosis",
+                "method": "post",
+                "headers": [
+                  {
+                    "name": "apikey",
+                    "value": "{{2.supabase_key}}"
+                  },
+                  {
+                    "name": "x-order-id",
+                    "value": "{{1.record.id}}"
+                  }
+                ],
+                "qs": [],
+                "bodyType": "raw",
+                "parseResponse": true,
+                "serializeUrl": false,
+                "shareCookies": false,
+                "ca": "",
+                "rejectUnauthorized": true,
+                "followRedirect": true,
+                "useQuerystring": false,
+                "gzip": true,
+                "useMtls": false,
+                "timeout": "",
+                "followAllRedirects": false,
+                "allowRedirects": true,
+                "contentType": "text/plain",
+                "data": "{{toString(5.data)}}"
+              },
+              "metadata": {
+                "designer": {
+                  "x": 1800,
+                  "y": -150,
+                  "name": "Записать диагноз в заказ"
+                }
+              }
+            }
+          ]
+        },
+        {
+          "flow": [
+            {
+              "id": 7,
+              "module": "http:ActionSendData",
+              "version": 3,
+              "parameters": {
+                "handleErrors": false,
+                "useNewZLibDeCompress": true
+              },
+              "mapper": {
+                "url": "https://generativelanguage.googleapis.com/v1beta/models/{{2.gemini_model}}:generateContent",
+                "method": "post",
+                "headers": [
+                  {
+                    "name": "x-goog-api-key",
+                    "value": "{{2.gemini_key}}"
+                  }
+                ],
+                "qs": [],
+                "bodyType": "raw",
+                "parseResponse": false,
+                "serializeUrl": false,
+                "shareCookies": false,
+                "ca": "",
+                "rejectUnauthorized": true,
+                "followRedirect": true,
+                "useQuerystring": false,
+                "gzip": true,
+                "useMtls": false,
+                "timeout": "",
+                "followAllRedirects": false,
+                "allowRedirects": true,
+                "contentType": "application/json",
+                "data": "{\n  \"contents\": [{\"parts\": [{\"text\": \"{{3.data.prompt_json}}\"}]}],\n  \"generationConfig\": {\"responseMimeType\": \"application/json\", \"temperature\": 0.2}\n}"
+              },
+              "metadata": {
+                "designer": {
+                  "x": 1200,
+                  "y": 300,
+                  "name": "Gemini: диагноз по описанию"
+                }
+              },
+              "filter": {
+                "name": "Без фото",
+                "conditions": [
+                  [
+                    {
+                      "a": "{{3.data.photo_path}}",
+                      "o": "notexist"
+                    }
+                  ]
+                ]
+              }
+            },
+            {
+              "id": 8,
+              "module": "http:ActionSendData",
+              "version": 3,
+              "parameters": {
+                "handleErrors": false,
+                "useNewZLibDeCompress": true
+              },
+              "mapper": {
+                "url": "{{2.supabase_url}}/rest/v1/rpc/ai_save_diagnosis",
+                "method": "post",
+                "headers": [
+                  {
+                    "name": "apikey",
+                    "value": "{{2.supabase_key}}"
+                  },
+                  {
+                    "name": "x-order-id",
+                    "value": "{{1.record.id}}"
+                  }
+                ],
+                "qs": [],
+                "bodyType": "raw",
+                "parseResponse": true,
+                "serializeUrl": false,
+                "shareCookies": false,
+                "ca": "",
+                "rejectUnauthorized": true,
+                "followRedirect": true,
+                "useQuerystring": false,
+                "gzip": true,
+                "useMtls": false,
+                "timeout": "",
+                "followAllRedirects": false,
+                "allowRedirects": true,
+                "contentType": "text/plain",
+                "data": "{{toString(7.data)}}"
+              },
+              "metadata": {
+                "designer": {
+                  "x": 1500,
+                  "y": 300,
+                  "name": "Записать диагноз в заказ"
+                }
+              }
+            }
+          ]
         }
-      }
-    },
-    {
-      "id": 6,
-      "module": "http:ActionSendData",
-      "version": 3,
-      "parameters": {
-        "handleErrors": false,
-        "useNewZLibDeCompress": true
-      },
-      "mapper": {
-        "url": "{{2.supabase_url}}/rest/v1/rpc/ai_save_diagnosis",
-        "method": "post",
-        "headers": [
-          {
-            "name": "apikey",
-            "value": "{{2.supabase_key}}"
-          },
-          {
-            "name": "x-order-id",
-            "value": "{{1.record.id}}"
-          }
-        ],
-        "qs": [],
-        "bodyType": "raw",
-        "parseResponse": true,
-        "serializeUrl": false,
-        "shareCookies": false,
-        "ca": "",
-        "rejectUnauthorized": true,
-        "followRedirect": true,
-        "useQuerystring": false,
-        "gzip": true,
-        "useMtls": false,
-        "timeout": "",
-        "followAllRedirects": false,
-        "allowRedirects": true,
-        "contentType": "text/plain",
-        "data": "{{toString(5.data)}}"
-      },
-      "metadata": {
-        "designer": {
-          "x": 1500,
-          "y": 0,
-          "name": "Записать диагноз в заказ"
-        }
-      }
+      ]
     }
   ],
   "metadata": {
