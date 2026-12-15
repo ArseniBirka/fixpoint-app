@@ -471,8 +471,8 @@ VIEWS.client.book = async (view) => {
       const deviceId = f.device_id === 'new' ? await insertDevice(f, 'nd_') : f.device_id;
       const file = qs('#book-photo', view).files[0];
       const photo = file ? await uploadPhoto(file) : null;
-      const o = await q(sb.from('orders').insert({ device_id: deviceId, description: f.description.trim(), urgency: f.urgency, photo_path: photo }).select('id').single());
-      toast(`Заявка ${o.id} принята!${photo ? ' ИИ готовит предварительный диагноз.' : ''}`, 4000);
+      const o = await q(sb.from('orders').insert({ device_id: deviceId, description: f.description.trim(), urgency: f.urgency, photo_path: photo }).select('id, ai_status').single());
+      toast(`Заявка ${o.id} принята!${o.ai_status === 'В очереди' ? ' ИИ готовит предварительный диагноз.' : ' Мастер скоро свяжется с вами.'}`, 4000);
       await go('orders');
       clientOrderSheet(o.id).catch(fail);
     } catch (ex) {
@@ -873,7 +873,7 @@ VIEWS.staff.stats = async (view) => {
   }));
   charts.push(new window.Chart(qs('#c2', view), {
     type: 'bar',
-    data: { labels: byMaster.map((r) => r.master), datasets: [{ label: 'Заказов', data: byMaster.map((r) => r.orders), backgroundColor: '#2563eb', borderRadius: 6 }] },
+    data: { labels: byMaster.map((r) => (r.master === 'Не назначен' ? 'Не назначен' : r.master.split(' ')[0])), datasets: [{ label: 'Заказов', data: byMaster.map((r) => r.orders), backgroundColor: '#2563eb', borderRadius: 6 }] },
     options: { maintainAspectRatio: false, plugins: { legend: { display: false } }, scales: { y: { ticks: { precision: 0, color: text } }, x: { ticks: { color: text } } } },
   }));
 };
