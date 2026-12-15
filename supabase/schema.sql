@@ -389,6 +389,16 @@ create view v_orders_by_master with (security_invoker = true) as
 create view v_low_stock with (security_invoker = true) as
   select id, name, for_model, qty, min_qty from parts where need_order;
 
+-- ---------- Права доступа через API ----------
+-- Новые проекты Supabase не выдают их автоматически. Что именно видно — решает RLS выше.
+grant usage on schema public to anon, authenticated;
+grant select on services to anon;
+grant select, insert, update, delete on all tables in schema public to authenticated;
+grant usage, select on all sequences in schema public to authenticated;
+grant execute on function my_role(), run_flow(text, text), is_staff(), staff_position(), my_client_id() to authenticated;
+grant execute on function my_role() to anon;
+revoke execute on function fire_flow(text, jsonb) from public, anon, authenticated;
+
 -- ---------- Тестовые данные ----------
 insert into employees values
   ('E01','Гиоргий Беридзе','Директор','—','+995 555 100 001','director@fixpoint.ge',30,true),
