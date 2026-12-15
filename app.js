@@ -879,13 +879,12 @@ VIEWS.staff.stats = async (view) => {
 };
 
 // ---------- «Ещё» и вложенные разделы ----------
-const SUB_TITLES = { clients: 'Клиенты', devices: 'Устройства', reviews: 'Отзывы', employees: 'Сотрудники', price: 'Прайс', log: 'Журнал автоматизаций', hooks: 'Подключение flow', me: 'Профиль' };
+const SUB_TITLES = { clients: 'Клиенты', devices: 'Устройства', reviews: 'Отзывы', employees: 'Сотрудники', price: 'Прайс', log: 'Журнал автоматизаций', me: 'Профиль' };
 const SUBS = {};
 
 VIEWS.staff.more = async (view) => {
   const items = [['clients', '👥', 'Клиенты'], ['devices', '📱', 'Устройства'], ['reviews', '⭐', 'Отзывы'], ['employees', '🧑‍🔧', 'Сотрудники'],
     ['price', '🏷️', 'Прайс'], ['log', '⚙️', 'Журнал автоматизаций']];
-  if (S.role === 'Директор') items.push(['hooks', '🔗', 'Подключение flow (Make)']);
   items.push(['me', '👤', 'Профиль и выход']);
   view.innerHTML = `<div class="list">${items.map(([id, ic, t]) => `<button class="item" data-sub="${id}"><div class="thumb" style="font-size:22px">${ic}</div><div class="grow"><div class="t">${t}</div></div></button>`).join('')}</div>`;
   qsa('[data-sub]', view).forEach((b) => { b.onclick = () => go('more', b.dataset.sub); });
@@ -989,20 +988,6 @@ SUBS.log = async (view) => {
     <div class="small muted">${dateTime(l.created_at)}${l.record_id ? ` · ${esc(l.record_id)}` : ''}</div>
     ${l.details ? `<div class="small" style="margin-top:4px;white-space:pre-line">${esc(l.details)}</div>` : ''}</div>`).join('')}</div>`
     : '<div class="empty">Автоматизации ещё не запускались</div>';
-};
-
-SUBS.hooks = async (view) => {
-  const hooks = await q(sb.from('flow_hooks').select('*').order('flow'));
-  view.innerHTML = `<p class="small muted" style="margin:0 2px 10px">Вставьте адрес webhook из сценария Make. Пустой адрес — flow выключен. Адреса видит только директор.</p>
-    <div class="list">${hooks.map((h) => `<form class="card" style="margin:0" data-h="${esc(h.flow)}">
-      <div class="spread"><b>${esc(h.flow)} · ${esc(h.title)}</b><label style="margin:0" class="row small"><input type="checkbox" name="enabled" ${h.enabled ? 'checked' : ''} style="width:auto"> вкл</label></div>
-      <div class="row" style="margin-top:8px"><input name="url" placeholder="https://hook.eu2.make.com/…" value="${esc(h.url || '')}" style="flex:1"><button class="btn sm">OK</button></div></form>`).join('')}</div>`;
-  qsa('[data-h]', view).forEach((form) => {
-    form.onsubmit = async (e) => {
-      e.preventDefault();
-      try { await q(sb.from('flow_hooks').update({ url: form.url.value.trim() || null, enabled: form.enabled.checked }).eq('flow', form.dataset.h)); toast(`${form.dataset.h} сохранён`); } catch (ex) { fail(ex); }
-    };
-  });
 };
 
 SUBS.me = async (view) => {

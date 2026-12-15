@@ -1,7 +1,7 @@
 // Простой service worker: приложение ставится на «Домой» и открывается без сети.
 // Стратегия «сначала сеть»: после обновления кода пользователи сразу получают новую версию.
-const CACHE = 'fixpoint-v4';
-const SHELL = ['./', './index.html', './styles.css?v=4', './app.js?v=4', './config.js', './manifest.webmanifest',
+const CACHE = 'fixpoint-v5';
+const SHELL = ['./', './index.html', './styles.css?v=4', './app.js?v=5', './config.js', './manifest.webmanifest',
   './icons/icon-192.png', './icons/icon-512.png', './icons/apple-touch-icon.png'];
 
 self.addEventListener('install', (e) => {
