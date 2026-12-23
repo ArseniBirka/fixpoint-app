@@ -56,7 +56,7 @@ $$;
 -- ---------- Шаг 1 в n8n: показатели двух недель + подсказка ----------
 create or replace function weekly_context() returns jsonb
 language plpgsql stable security definer set search_path = public as $$
-declare v_to date := (now() at time zone 'Asia/Tbilisi')::date; cur jsonb; prev jsonb;  -- последние 7 дней, включая сегодня cur jsonb; prev jsonb;
+declare v_to date := (now() at time zone 'Asia/Tbilisi')::date; cur jsonb; prev jsonb;  -- последние 7 дней, включая сегодня
 begin
   cur := period_stats(v_to - 6, v_to);
   prev := period_stats(v_to - 13, v_to - 7);
