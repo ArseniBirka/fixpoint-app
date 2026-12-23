@@ -3,7 +3,7 @@
  "name": "F02 Новая заявка → диагноз ИИ",
  "nodes": [
   {
-   "id": "f77cc365-8ce7-4e12-bb0a-49f64b3750ea",
+   "id": "cc0b37aa-1715-4da9-97fa-ec6f87197884",
    "name": "Каждые 30 секунд",
    "type": "n8n-nodes-base.scheduleTrigger",
    "typeVersion": 1.2,
@@ -23,7 +23,7 @@
    }
   },
   {
-   "id": "eb33c7f3-83ab-4583-b951-917b652a19f0",
+   "id": "a23dc120-24c1-4d2f-9363-e75189be1264",
    "name": "Взять события F02",
    "type": "n8n-nodes-base.httpRequest",
    "typeVersion": 4.2,
@@ -52,7 +52,7 @@
    "notesInFlow": true
   },
   {
-   "id": "61d4863c-5fb3-4ea1-a456-fd4ef9891be9",
+   "id": "184680cb-1495-431a-af55-14b673761cb2",
    "name": "Данные заказа + подсказка",
    "type": "n8n-nodes-base.httpRequest",
    "typeVersion": 4.2,
@@ -79,7 +79,7 @@
    }
   },
   {
-   "id": "07950085-bf36-4ed8-9f15-bed97ccfac8b",
+   "id": "5829f06c-7efd-4195-940e-d4e67feae7d9",
    "name": "Есть фото?",
    "type": "n8n-nodes-base.if",
    "typeVersion": 2,
@@ -96,7 +96,7 @@
      },
      "conditions": [
       {
-       "id": "1b2f1225-c515-44a3-a2e3-f50a5b746590",
+       "id": "af5f6de2-ea14-4acd-a58c-dcdbdf65b889",
        "leftValue": "={{ $json.photo_path }}",
        "rightValue": "",
        "operator": {
@@ -112,7 +112,7 @@
    }
   },
   {
-   "id": "784f26ef-e641-4cc1-8c82-4d3791b893ca",
+   "id": "2a0507f7-fada-41ca-b969-ad6dd8d20610",
    "name": "Скачать фото поломки",
    "type": "n8n-nodes-base.httpRequest",
    "typeVersion": 4.2,
@@ -142,7 +142,7 @@
    }
   },
   {
-   "id": "518de36a-4221-416e-a970-cc0d1909a147",
+   "id": "46415908-872e-4db6-a186-b26ca312eb6f",
    "name": "Фото в base64",
    "type": "n8n-nodes-base.extractFromFile",
    "typeVersion": 1,
@@ -158,7 +158,7 @@
    }
   },
   {
-   "id": "f31b90b3-89c3-49e6-850a-26cf4c395ee7",
+   "id": "82790257-5e0e-4699-83da-90a84323549b",
    "name": "Gemini: диагноз по фото",
    "type": "n8n-nodes-base.httpRequest",
    "typeVersion": 4.2,
@@ -172,11 +172,6 @@
     "authentication": "genericCredentialType",
     "genericAuthType": "httpHeaderAuth",
     "options": {
-     "response": {
-      "response": {
-       "neverError": true
-      }
-     },
      "timeout": 60000
     },
     "sendBody": true,
@@ -189,10 +184,14 @@
      "id": "SV7M0SzDde9vy3yd",
      "name": "Gemini FixPoint"
     }
-   }
+   },
+   "retryOnFail": true,
+   "maxTries": 4,
+   "waitBetweenTries": 5000,
+   "onError": "continueRegularOutput"
   },
   {
-   "id": "4fb07a0e-fd6e-4e52-8d2e-6764b07c9896",
+   "id": "7d5530ce-cafe-4402-b539-d6cf8090c8c7",
    "name": "Записать диагноз (фото)",
    "type": "n8n-nodes-base.httpRequest",
    "typeVersion": 4.2,
@@ -228,7 +227,7 @@
    }
   },
   {
-   "id": "f6075930-bd3a-48c2-891d-424c10083ae9",
+   "id": "051ec681-314a-4900-acf2-822f335ca078",
    "name": "Gemini: диагноз по описанию",
    "type": "n8n-nodes-base.httpRequest",
    "typeVersion": 4.2,
@@ -242,11 +241,6 @@
     "authentication": "genericCredentialType",
     "genericAuthType": "httpHeaderAuth",
     "options": {
-     "response": {
-      "response": {
-       "neverError": true
-      }
-     },
      "timeout": 60000
     },
     "sendBody": true,
@@ -259,10 +253,14 @@
      "id": "SV7M0SzDde9vy3yd",
      "name": "Gemini FixPoint"
     }
-   }
+   },
+   "retryOnFail": true,
+   "maxTries": 4,
+   "waitBetweenTries": 5000,
+   "onError": "continueRegularOutput"
   },
   {
-   "id": "35202594-6ccc-47d3-8aa9-47ce5679819a",
+   "id": "cc939220-0461-4979-99fc-ad3eda5b33f1",
    "name": "Записать диагноз",
    "type": "n8n-nodes-base.httpRequest",
    "typeVersion": 4.2,

@@ -3,7 +3,7 @@
  "name": "F07 Мало запчастей → заявка поставщику",
  "nodes": [
   {
-   "id": "d2a89d3c-f1fd-4858-aa94-10e2112a45bf",
+   "id": "8cb11d8a-313d-4cd9-95a4-de4ce92b92c7",
    "name": "Каждые 60 секунд",
    "type": "n8n-nodes-base.scheduleTrigger",
    "typeVersion": 1.2,
@@ -23,7 +23,7 @@
    }
   },
   {
-   "id": "efa3f4de-8daf-4b24-89f4-51c46a7d07e7",
+   "id": "0aebe7d2-d096-462b-b8bc-759d72c00369",
    "name": "Взять события F07",
    "type": "n8n-nodes-base.httpRequest",
    "typeVersion": 4.2,
@@ -52,7 +52,7 @@
    "notesInFlow": true
   },
   {
-   "id": "d38e2890-f537-4898-9b7c-36ada3dba506",
+   "id": "d9c4d831-dac3-48af-8000-31f3a6f389dc",
    "name": "Подготовить заявку (расчёт количества)",
    "type": "n8n-nodes-base.httpRequest",
    "typeVersion": 4.2,
@@ -79,7 +79,7 @@
    }
   },
   {
-   "id": "9cd39a79-705f-4912-9b3b-01e348411a3b",
+   "id": "8bac2ce7-1531-4ba9-a520-14f0b3010bf1",
    "name": "Нужна новая заявка?",
    "type": "n8n-nodes-base.if",
    "typeVersion": 2,
@@ -96,7 +96,7 @@
      },
      "conditions": [
       {
-       "id": "f76c5e02-b191-4c30-8c0d-326e0b882bc6",
+       "id": "e002746c-7084-48d0-bebf-4990ddd5d122",
        "leftValue": "={{ $json.skip }}",
        "rightValue": "",
        "operator": {
@@ -112,7 +112,7 @@
    }
   },
   {
-   "id": "4c1c3a11-ea56-455f-a8e0-8cd8b914d618",
+   "id": "bf76f56a-43d2-4ae6-8302-5cd48ebc93a8",
    "name": "Gemini: письмо поставщику",
    "type": "n8n-nodes-base.httpRequest",
    "typeVersion": 4.2,
@@ -126,11 +126,6 @@
     "authentication": "genericCredentialType",
     "genericAuthType": "httpHeaderAuth",
     "options": {
-     "response": {
-      "response": {
-       "neverError": true
-      }
-     },
      "timeout": 60000
     },
     "sendBody": true,
@@ -143,10 +138,14 @@
      "id": "SV7M0SzDde9vy3yd",
      "name": "Gemini FixPoint"
     }
-   }
+   },
+   "retryOnFail": true,
+   "maxTries": 4,
+   "waitBetweenTries": 5000,
+   "onError": "continueRegularOutput"
   },
   {
-   "id": "1f91dc67-35fe-4e30-87ce-594236bb6032",
+   "id": "78a2ee02-45df-41fb-a476-325e1e320645",
    "name": "Записать заявку и письмо",
    "type": "n8n-nodes-base.httpRequest",
    "typeVersion": 4.2,

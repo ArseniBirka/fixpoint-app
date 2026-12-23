@@ -3,7 +3,7 @@
  "name": "F04 Заказ готов → сообщение клиенту от ИИ",
  "nodes": [
   {
-   "id": "c9fb5b62-0ca3-480f-b767-9a00b36965e6",
+   "id": "1f3cc97f-7480-4c1c-ab7c-f8f5b0df40c6",
    "name": "Каждые 60 секунд",
    "type": "n8n-nodes-base.scheduleTrigger",
    "typeVersion": 1.2,
@@ -23,7 +23,7 @@
    }
   },
   {
-   "id": "039e6d29-142f-4965-bf54-a2c43d26b100",
+   "id": "1a7d8795-a60c-42a3-9653-52aff63da198",
    "name": "Взять события F04",
    "type": "n8n-nodes-base.httpRequest",
    "typeVersion": 4.2,
@@ -52,7 +52,7 @@
    "notesInFlow": true
   },
   {
-   "id": "db031b9d-2e63-4662-8303-e5b88e3ead82",
+   "id": "e67b50ca-ce6d-46ce-9dfc-ca13ffecb1e7",
    "name": "Факты заказа + подсказка",
    "type": "n8n-nodes-base.httpRequest",
    "typeVersion": 4.2,
@@ -79,7 +79,7 @@
    }
   },
   {
-   "id": "b6b1c39f-1275-493e-ac91-47144200097c",
+   "id": "9f1c74d3-3efd-4fd0-bcba-49b95e17daad",
    "name": "Gemini: сообщение клиенту",
    "type": "n8n-nodes-base.httpRequest",
    "typeVersion": 4.2,
@@ -93,11 +93,6 @@
     "authentication": "genericCredentialType",
     "genericAuthType": "httpHeaderAuth",
     "options": {
-     "response": {
-      "response": {
-       "neverError": true
-      }
-     },
      "timeout": 60000
     },
     "sendBody": true,
@@ -110,10 +105,14 @@
      "id": "SV7M0SzDde9vy3yd",
      "name": "Gemini FixPoint"
     }
-   }
+   },
+   "retryOnFail": true,
+   "maxTries": 4,
+   "waitBetweenTries": 5000,
+   "onError": "continueRegularOutput"
   },
   {
-   "id": "43982997-ab25-4c57-9171-9293244b3eb6",
+   "id": "70107d58-b54c-4083-9b4b-2149d5fd4eda",
    "name": "Сохранить и показать клиенту",
    "type": "n8n-nodes-base.httpRequest",
    "typeVersion": 4.2,
