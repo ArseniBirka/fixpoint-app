@@ -3,7 +3,7 @@
  "name": "F10 Telegram-бот ИИ-приёмщик",
  "nodes": [
   {
-   "id": "c551630c-2068-475e-8f57-e87e0aabeeda",
+   "id": "6a567ade-9f49-47f5-9931-99248a4e2011",
    "name": "Каждые 10 секунд",
    "type": "n8n-nodes-base.scheduleTrigger",
    "typeVersion": 1.2,
@@ -23,7 +23,7 @@
    }
   },
   {
-   "id": "d7ca4898-c975-4c6f-a644-a4241e66152b",
+   "id": "6196bcf4-a316-4e4a-a890-80f393d94df1",
    "name": "Взять сообщения F10",
    "type": "n8n-nodes-base.httpRequest",
    "typeVersion": 4.2,
@@ -52,7 +52,7 @@
    "notesInFlow": true
   },
   {
-   "id": "414cf688-cb17-465d-bb27-9dd9e02d490c",
+   "id": "58c893a8-9666-4b06-8725-3c555580a766",
    "name": "Переписка + прайс + подсказка",
    "type": "n8n-nodes-base.httpRequest",
    "typeVersion": 4.2,
@@ -79,7 +79,7 @@
    }
   },
   {
-   "id": "3c531c16-f763-489e-b764-d5a03e435d80",
+   "id": "989c01f4-51ef-428c-af20-d4367e2a44d7",
    "name": "Есть сообщение новее?",
    "type": "n8n-nodes-base.filter",
    "typeVersion": 2.2,
@@ -97,7 +97,7 @@
      },
      "conditions": [
       {
-       "id": "a5844268-072f-439e-8eea-773ada3dbf6e",
+       "id": "5086b0fc-8c0c-474f-8a7a-173448ee7bc5",
        "leftValue": "={{ $json.skip }}",
        "rightValue": true,
        "operator": {
@@ -113,7 +113,7 @@
    "notes": "Несколько сообщений подряд — отвечаем один раз"
   },
   {
-   "id": "6edac249-e83c-4399-b05d-3b4814ec3c04",
+   "id": "70f94d25-dacc-4d76-94be-e6eaade578ed",
    "name": "Нужен ИИ?",
    "type": "n8n-nodes-base.if",
    "typeVersion": 2,
@@ -130,7 +130,7 @@
      },
      "conditions": [
       {
-       "id": "b7f7ed9e-91bf-4c14-873d-dde807c18a10",
+       "id": "e80e24ef-7d95-4661-837a-8e8e71842078",
        "leftValue": "={{ $json.reply }}",
        "rightValue": "",
        "operator": {
@@ -146,7 +146,7 @@
    }
   },
   {
-   "id": "676b424e-e4c9-4fd7-b8c6-1d468b3bedba",
+   "id": "5040d891-15fd-49ae-a441-54dd71bd0dea",
    "name": "Gemini: ответ приёмщика",
    "type": "n8n-nodes-base.httpRequest",
    "typeVersion": 4.2,
@@ -179,7 +179,7 @@
    "onError": "continueRegularOutput"
   },
   {
-   "id": "6a93fedf-40d8-41d9-8cbc-d332dc4ec479",
+   "id": "2174d6bc-382d-49c1-aad5-8cb9e4227101",
    "name": "Сохранить ответ / создать заявку",
    "type": "n8n-nodes-base.httpRequest",
    "typeVersion": 4.2,
@@ -199,6 +199,10 @@
       {
        "name": "x-chat-id",
        "value": "={{ String($('Взять сообщения F10').item.json.record.chat_id) }}"
+      },
+      {
+       "name": "x-event-id",
+       "value": "={{ $('Взять сообщения F10').item.json.record.id }}"
       }
      ]
     },
@@ -217,7 +221,7 @@
    "notesInFlow": true
   },
   {
-   "id": "41766274-b34f-4f7a-84ec-e17da90d1ac9",
+   "id": "418ff7c4-67e1-4f0d-830a-a57fd78ac0f3",
    "name": "Какие кнопки показать?",
    "type": "n8n-nodes-base.switch",
    "typeVersion": 3.2,
@@ -239,7 +243,7 @@
         },
         "conditions": [
          {
-          "id": "f9e0aa0c-c103-4f8c-95f3-566d255aabfc",
+          "id": "f3d085da-6da7-4307-8c42-107d756c6ae5",
           "leftValue": "={{ $json.keyboard }}",
           "rightValue": "phone",
           "operator": {
@@ -263,7 +267,7 @@
         },
         "conditions": [
          {
-          "id": "ee7d67fe-32aa-401e-8cc8-c772663a4c24",
+          "id": "fe2ffe75-a648-4010-835f-3719590c380e",
           "leftValue": "={{ $json.keyboard }}",
           "rightValue": "device",
           "operator": {
@@ -287,7 +291,7 @@
         },
         "conditions": [
          {
-          "id": "3ed78546-ec3a-4504-9e19-a80417bd9d5c",
+          "id": "2984c60a-bad9-4527-8cde-10e82bec02f2",
           "leftValue": "={{ $json.keyboard }}",
           "rightValue": "delivery_in",
           "operator": {
@@ -311,7 +315,7 @@
         },
         "conditions": [
          {
-          "id": "6d1cfee5-cb9a-4294-8ef1-43be9d233f9c",
+          "id": "f1cac5bb-e816-4036-9718-bb12b1d61fff",
           "leftValue": "={{ $json.keyboard }}",
           "rightValue": "confirm",
           "operator": {
@@ -335,7 +339,7 @@
         },
         "conditions": [
          {
-          "id": "9b5f665d-1a33-430a-826b-b35a52d618ca",
+          "id": "f9c3855e-16ea-40f5-9d1c-fc002aa9eea5",
           "leftValue": "={{ $json.keyboard }}",
           "rightValue": "delivery_out",
           "operator": {
@@ -359,7 +363,7 @@
         },
         "conditions": [
          {
-          "id": "862b91fb-f3bf-4869-8652-5697eeb41ca2",
+          "id": "a899dbb7-cb7a-4d52-9801-71bfcdc17ac8",
           "leftValue": "={{ $json.keyboard }}",
           "rightValue": "staff_menu",
           "operator": {
@@ -383,7 +387,7 @@
         },
         "conditions": [
          {
-          "id": "0c650c9f-b762-475f-844c-9f6337832fc0",
+          "id": "2b5895b5-7a30-4e5c-b1c6-1f1ee0a667f2",
           "leftValue": "={{ $json.keyboard }}",
           "rightValue": "discount",
           "operator": {
@@ -406,7 +410,7 @@
    }
   },
   {
-   "id": "c4e5a051-991b-438f-9e5f-5d918acdd5a7",
+   "id": "5794da22-532d-4266-aca0-a5d5e20c6d10",
    "name": "Кнопка «Отправить номер»",
    "type": "n8n-nodes-base.telegram",
    "typeVersion": 1.2,
@@ -451,7 +455,7 @@
    }
   },
   {
-   "id": "0a26b8d4-228a-4933-af1f-168a199d8395",
+   "id": "4745a10e-5264-44dd-99a1-8282c1d4b248",
    "name": "Кнопки: тип устройства",
    "type": "n8n-nodes-base.telegram",
    "typeVersion": 1.2,
@@ -502,7 +506,7 @@
    }
   },
   {
-   "id": "366c6a73-5d5b-41af-af7c-227e12466193",
+   "id": "0ed4bc61-6b15-4b1a-a594-9abb8818f81c",
    "name": "Кнопки: привезу сам / курьер",
    "type": "n8n-nodes-base.telegram",
    "typeVersion": 1.2,
@@ -555,7 +559,7 @@
    }
   },
   {
-   "id": "cedf4e50-de95-4100-8f15-5bc7543e535d",
+   "id": "6628af2c-af9b-4eef-affb-f8110e846677",
    "name": "Кнопки: оформить / исправить",
    "type": "n8n-nodes-base.telegram",
    "typeVersion": 1.2,
@@ -602,7 +606,7 @@
    }
   },
   {
-   "id": "f8c7d90c-e5a5-4bf8-9ce9-52667bee6f87",
+   "id": "d40d460b-5319-40b7-9216-d7dd6903c1dc",
    "name": "Кнопки: заберу сам / доставка",
    "type": "n8n-nodes-base.telegram",
    "typeVersion": 1.2,
@@ -655,7 +659,7 @@
    }
   },
   {
-   "id": "68183063-e0cc-45d5-8d6a-0c46fb9bed4c",
+   "id": "0c0165d6-f725-48ba-947c-e2bade903152",
    "name": "Меню сотрудника",
    "type": "n8n-nodes-base.telegram",
    "typeVersion": 1.2,
@@ -726,7 +730,7 @@
    }
   },
   {
-   "id": "89475b2d-8802-460c-842a-d64362258252",
+   "id": "d25ee27a-3aeb-488a-985f-4e420bd409c6",
    "name": "Кнопки директора: скидка",
    "type": "n8n-nodes-base.telegram",
    "typeVersion": 1.2,
@@ -783,7 +787,7 @@
    }
   },
   {
-   "id": "5ab3f16e-d244-4503-af5c-b2fd39459b36",
+   "id": "66d4ec81-90da-485f-9aa3-e4d1cb341e6e",
    "name": "Ответ без кнопок",
    "type": "n8n-nodes-base.telegram",
    "typeVersion": 1.2,
@@ -811,7 +815,7 @@
    }
   },
   {
-   "id": "3581b831-cd6c-4c30-9b6b-f276a36794a3",
+   "id": "b8d60b17-13ca-4467-b385-74dfc3144127",
    "name": "Журнал: ошибка Telegram",
    "type": "n8n-nodes-base.httpRequest",
    "typeVersion": 4.2,
