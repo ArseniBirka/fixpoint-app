@@ -8,6 +8,8 @@ alter table visits add column if not exists notified_at timestamptz;
 create or replace function trg_visits_flows() returns trigger
 language plpgsql security definer set search_path = public as $$
 begin
+  -- курьера назначила сама visit_notice — повторно не уведомляем
+  if coalesce(current_setting('fixpoint.visit_notice', true), '') <> '' then return null; end if;
   if tg_op = 'INSERT' and new.status = 'Запланирован'
      or tg_op = 'UPDATE' and new.status = 'Запланирован'
         and (new.courier_id is distinct from old.courier_id or new.visit_date is distinct from old.visit_date
@@ -36,6 +38,7 @@ begin
       insert into flow_log (flow, status, record_id, details) values ('F08', 'Ошибка', p_id, 'Нет активных курьеров');
       return jsonb_build_object('send', false, 'reason', 'Нет активных курьеров');
     end if;
+    perform set_config('fixpoint.visit_notice', '1', true);
     update visits set courier_id = v.courier_id where id = p_id;
   end if;
   update visits set notified_at = now() where id = p_id;
