@@ -1,0 +1,309 @@
+{
+ "id": "FxpF03Master0001",
+ "name": "F03 Новый заказ → автоназначение мастера",
+ "nodes": [
+  {
+   "id": "4846471e-c20f-444b-8622-09de0bdc7afe",
+   "name": "Каждые 30 секунд",
+   "type": "n8n-nodes-base.scheduleTrigger",
+   "typeVersion": 1.2,
+   "position": [
+    0,
+    300
+   ],
+   "parameters": {
+    "rule": {
+     "interval": [
+      {
+       "field": "seconds",
+       "secondsInterval": 30
+      }
+     ]
+    }
+   }
+  },
+  {
+   "id": "9542748e-a081-48a0-b130-f40016ed3ed3",
+   "name": "Взять события F03",
+   "type": "n8n-nodes-base.httpRequest",
+   "typeVersion": 4.2,
+   "position": [
+    220,
+    300
+   ],
+   "parameters": {
+    "method": "POST",
+    "url": "https://stitctqeftjozfsunjqo.supabase.co/rest/v1/rpc/flow_take",
+    "authentication": "genericCredentialType",
+    "genericAuthType": "httpHeaderAuth",
+    "options": {},
+    "sendBody": true,
+    "contentType": "json",
+    "specifyBody": "json",
+    "jsonBody": "{\"p_flow\": \"F03\", \"p_limit\": 5}"
+   },
+   "credentials": {
+    "httpHeaderAuth": {
+     "id": "evrxJLAp1n33e4Y3",
+     "name": "Supabase FixPoint"
+    }
+   },
+   "notes": "Очередь событий из базы (flow_queue)",
+   "notesInFlow": true
+  },
+  {
+   "id": "1195a6bf-4539-4234-a1ce-f3212da8f4ae",
+   "name": "Подобрать и назначить мастера",
+   "type": "n8n-nodes-base.httpRequest",
+   "typeVersion": 4.2,
+   "position": [
+    440,
+    300
+   ],
+   "parameters": {
+    "method": "POST",
+    "url": "https://stitctqeftjozfsunjqo.supabase.co/rest/v1/rpc/master_assign",
+    "authentication": "genericCredentialType",
+    "genericAuthType": "httpHeaderAuth",
+    "options": {},
+    "sendBody": true,
+    "contentType": "json",
+    "specifyBody": "json",
+    "jsonBody": "={\"p_id\": \"{{ $json.record.id }}\"}"
+   },
+   "credentials": {
+    "httpHeaderAuth": {
+     "id": "evrxJLAp1n33e4Y3",
+     "name": "Supabase FixPoint"
+    }
+   },
+   "notes": "Специализация + наименьшая загрузка",
+   "notesInFlow": true
+  },
+  {
+   "id": "328d4c93-58d4-4262-b9d4-869d0d750008",
+   "name": "Мастер назначен?",
+   "type": "n8n-nodes-base.if",
+   "typeVersion": 2,
+   "position": [
+    660,
+    300
+   ],
+   "parameters": {
+    "conditions": {
+     "options": {
+      "caseSensitive": true,
+      "leftValue": "",
+      "typeValidation": "loose"
+     },
+     "conditions": [
+      {
+       "id": "9a7a0da2-448e-4eec-8cbf-472425584a79",
+       "leftValue": "={{ $json.assigned }}",
+       "rightValue": "",
+       "operator": {
+        "type": "boolean",
+        "operation": "true",
+        "singleValue": true
+       }
+      }
+     ],
+     "combinator": "and"
+    },
+    "options": {}
+   }
+  },
+  {
+   "id": "596827dc-f830-4dc8-a5df-cbe4d7a4d2d5",
+   "name": "Есть чат для уведомления?",
+   "type": "n8n-nodes-base.if",
+   "typeVersion": 2,
+   "position": [
+    880,
+    220
+   ],
+   "parameters": {
+    "conditions": {
+     "options": {
+      "caseSensitive": true,
+      "leftValue": "",
+      "typeValidation": "loose"
+     },
+     "conditions": [
+      {
+       "id": "6985bcd8-4954-42d5-8478-151393b5bdcd",
+       "leftValue": "={{ $json.chat_id }}",
+       "rightValue": "",
+       "operator": {
+        "type": "string",
+        "operation": "notEmpty",
+        "singleValue": true
+       }
+      }
+     ],
+     "combinator": "and"
+    },
+    "options": {}
+   }
+  },
+  {
+   "id": "0559ad68-3ba3-4d9c-aee2-8bac0284783a",
+   "name": "Telegram: сообщение мастеру",
+   "type": "n8n-nodes-base.telegram",
+   "typeVersion": 1.2,
+   "position": [
+    1100,
+    220
+   ],
+   "credentials": {
+    "telegramApi": {
+     "id": "YFjp6nInJwhjJCM1",
+     "name": "Telegram FixPoint"
+    }
+   },
+   "onError": "continueErrorOutput",
+   "parameters": {
+    "chatId": "={{ $json.chat_id }}",
+    "text": "={{ $json.text }}",
+    "additionalFields": {
+     "appendAttribution": false
+    }
+   }
+  },
+  {
+   "id": "b72c0581-b82d-45e0-89c1-98c74fe57090",
+   "name": "Журнал: мастер уведомлён",
+   "type": "n8n-nodes-base.httpRequest",
+   "typeVersion": 4.2,
+   "position": [
+    1320,
+    140
+   ],
+   "parameters": {
+    "method": "POST",
+    "url": "https://stitctqeftjozfsunjqo.supabase.co/rest/v1/rpc/flow_report",
+    "authentication": "genericCredentialType",
+    "genericAuthType": "httpHeaderAuth",
+    "options": {},
+    "sendBody": true,
+    "contentType": "json",
+    "specifyBody": "json",
+    "jsonBody": "={{ JSON.stringify({p_flow: \"F03\", p_record_id: $('Взять события F03').item.json.record.id, p_status: \"Успех\", p_details: \"Мастер \" + $('Подобрать и назначить мастера').item.json.master + \" уведомлён в Telegram\"}) }}"
+   },
+   "credentials": {
+    "httpHeaderAuth": {
+     "id": "evrxJLAp1n33e4Y3",
+     "name": "Supabase FixPoint"
+    }
+   }
+  },
+  {
+   "id": "7dce9504-ec85-4508-8c53-15c3fff38eb4",
+   "name": "Журнал: ошибка Telegram",
+   "type": "n8n-nodes-base.httpRequest",
+   "typeVersion": 4.2,
+   "position": [
+    1320,
+    300
+   ],
+   "parameters": {
+    "method": "POST",
+    "url": "https://stitctqeftjozfsunjqo.supabase.co/rest/v1/rpc/flow_report",
+    "authentication": "genericCredentialType",
+    "genericAuthType": "httpHeaderAuth",
+    "options": {},
+    "sendBody": true,
+    "contentType": "json",
+    "specifyBody": "json",
+    "jsonBody": "={{ JSON.stringify({p_flow: \"F03\", p_record_id: $('Взять события F03').item.json.record.id, p_status: \"Ошибка\", p_details: \"Telegram: \" + ($json.error && ($json.error.message || $json.error) || \"ошибка отправки\")}) }}"
+   },
+   "credentials": {
+    "httpHeaderAuth": {
+     "id": "evrxJLAp1n33e4Y3",
+     "name": "Supabase FixPoint"
+    }
+   }
+  }
+ ],
+ "connections": {
+  "Каждые 30 секунд": {
+   "main": [
+    [
+     {
+      "node": "Взять события F03",
+      "type": "main",
+      "index": 0
+     }
+    ]
+   ]
+  },
+  "Взять события F03": {
+   "main": [
+    [
+     {
+      "node": "Подобрать и назначить мастера",
+      "type": "main",
+      "index": 0
+     }
+    ]
+   ]
+  },
+  "Подобрать и назначить мастера": {
+   "main": [
+    [
+     {
+      "node": "Мастер назначен?",
+      "type": "main",
+      "index": 0
+     }
+    ]
+   ]
+  },
+  "Мастер назначен?": {
+   "main": [
+    [
+     {
+      "node": "Есть чат для уведомления?",
+      "type": "main",
+      "index": 0
+     }
+    ]
+   ]
+  },
+  "Есть чат для уведомления?": {
+   "main": [
+    [
+     {
+      "node": "Telegram: сообщение мастеру",
+      "type": "main",
+      "index": 0
+     }
+    ]
+   ]
+  },
+  "Telegram: сообщение мастеру": {
+   "main": [
+    [
+     {
+      "node": "Журнал: мастер уведомлён",
+      "type": "main",
+      "index": 0
+     }
+    ],
+    [
+     {
+      "node": "Журнал: ошибка Telegram",
+      "type": "main",
+      "index": 0
+     }
+    ]
+   ]
+  }
+ },
+ "active": false,
+ "settings": {
+  "executionOrder": "v1",
+  "timezone": "Asia/Tbilisi"
+ },
+ "pinData": {}
+}
