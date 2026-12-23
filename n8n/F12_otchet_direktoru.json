@@ -1,0 +1,337 @@
+{
+ "id": "FxpF12Otchet0001",
+ "name": "F12 Ежедневный отчёт директору с выводами ИИ",
+ "nodes": [
+  {
+   "id": "8ca2bbf6-459e-40fa-9fac-3dad6693ced2",
+   "name": "Каждый день в 20:30",
+   "type": "n8n-nodes-base.scheduleTrigger",
+   "typeVersion": 1.2,
+   "position": [
+    0,
+    200
+   ],
+   "parameters": {
+    "rule": {
+     "interval": [
+      {
+       "field": "days",
+       "daysInterval": 1,
+       "triggerAtHour": 20,
+       "triggerAtMinute": 30
+      }
+     ]
+    }
+   }
+  },
+  {
+   "id": "51e142ba-a898-43f3-a7a6-3e875445bc26",
+   "name": "Каждые 60 секунд (кнопка «Отчёт сейчас»)",
+   "type": "n8n-nodes-base.scheduleTrigger",
+   "typeVersion": 1.2,
+   "position": [
+    0,
+    420
+   ],
+   "parameters": {
+    "rule": {
+     "interval": [
+      {
+       "field": "seconds",
+       "secondsInterval": 60
+      }
+     ]
+    }
+   }
+  },
+  {
+   "id": "e4f22371-f7e3-43cd-8edf-d4cef67cdcfe",
+   "name": "Взять события F12",
+   "type": "n8n-nodes-base.httpRequest",
+   "typeVersion": 4.2,
+   "position": [
+    220,
+    420
+   ],
+   "parameters": {
+    "method": "POST",
+    "url": "https://stitctqeftjozfsunjqo.supabase.co/rest/v1/rpc/flow_take",
+    "authentication": "genericCredentialType",
+    "genericAuthType": "httpHeaderAuth",
+    "options": {},
+    "sendBody": true,
+    "contentType": "json",
+    "specifyBody": "json",
+    "jsonBody": "{\"p_flow\": \"F12\", \"p_limit\": 1}"
+   },
+   "credentials": {
+    "httpHeaderAuth": {
+     "id": "evrxJLAp1n33e4Y3",
+     "name": "Supabase FixPoint"
+    }
+   },
+   "notes": "Очередь событий из базы (flow_queue)",
+   "notesInFlow": true
+  },
+  {
+   "id": "bac18392-4c8f-437b-8a46-6567304f6fc7",
+   "name": "Показатели дня + подсказка",
+   "type": "n8n-nodes-base.httpRequest",
+   "typeVersion": 4.2,
+   "position": [
+    440,
+    300
+   ],
+   "parameters": {
+    "method": "POST",
+    "url": "https://stitctqeftjozfsunjqo.supabase.co/rest/v1/rpc/daily_context",
+    "authentication": "genericCredentialType",
+    "genericAuthType": "httpHeaderAuth",
+    "options": {},
+    "sendBody": true,
+    "contentType": "json",
+    "specifyBody": "json",
+    "jsonBody": "{}"
+   },
+   "credentials": {
+    "httpHeaderAuth": {
+     "id": "evrxJLAp1n33e4Y3",
+     "name": "Supabase FixPoint"
+    }
+   },
+   "notes": "Заказы, выручка, мастера, отзывы, склад",
+   "notesInFlow": true,
+   "executeOnce": true
+  },
+  {
+   "id": "84c05f37-4445-44a0-b10d-3379acb23335",
+   "name": "Gemini: выводы для директора",
+   "type": "n8n-nodes-base.httpRequest",
+   "typeVersion": 4.2,
+   "position": [
+    660,
+    300
+   ],
+   "parameters": {
+    "method": "POST",
+    "url": "https://generativelanguage.googleapis.com/v1beta/models/gemini-3.5-flash-lite:generateContent",
+    "authentication": "genericCredentialType",
+    "genericAuthType": "httpHeaderAuth",
+    "options": {
+     "timeout": 60000
+    },
+    "sendBody": true,
+    "contentType": "json",
+    "specifyBody": "json",
+    "jsonBody": "={\n  \"contents\": [{\"parts\": [{\"text\": \"{{ $json.prompt_json }}\"}]}],\n  \"generationConfig\": {\"responseMimeType\": \"application/json\", \"temperature\": 0.2}\n}"
+   },
+   "credentials": {
+    "httpHeaderAuth": {
+     "id": "SV7M0SzDde9vy3yd",
+     "name": "Gemini FixPoint"
+    }
+   },
+   "retryOnFail": true,
+   "maxTries": 4,
+   "waitBetweenTries": 5000,
+   "onError": "continueRegularOutput"
+  },
+  {
+   "id": "cb99306d-7108-4291-96ab-3eedf7715e73",
+   "name": "Сохранить отчёт",
+   "type": "n8n-nodes-base.httpRequest",
+   "typeVersion": 4.2,
+   "position": [
+    880,
+    300
+   ],
+   "parameters": {
+    "method": "POST",
+    "url": "https://stitctqeftjozfsunjqo.supabase.co/rest/v1/rpc/daily_report_save",
+    "authentication": "genericCredentialType",
+    "genericAuthType": "httpHeaderAuth",
+    "options": {},
+    "sendBody": true,
+    "contentType": "raw",
+    "rawContentType": "text/plain",
+    "body": "={{ JSON.stringify($json) }}"
+   },
+   "credentials": {
+    "httpHeaderAuth": {
+     "id": "evrxJLAp1n33e4Y3",
+     "name": "Supabase FixPoint"
+    }
+   }
+  },
+  {
+   "id": "973c0908-6d31-4dd1-ac55-fab392c23e12",
+   "name": "Telegram: отчёт директору",
+   "type": "n8n-nodes-base.telegram",
+   "typeVersion": 1.2,
+   "position": [
+    1100,
+    300
+   ],
+   "credentials": {
+    "telegramApi": {
+     "id": "YFjp6nInJwhjJCM1",
+     "name": "Telegram FixPoint"
+    }
+   },
+   "onError": "continueErrorOutput",
+   "parameters": {
+    "chatId": "={{ $json.chat_id }}",
+    "text": "={{ $json.text }}",
+    "additionalFields": {
+     "appendAttribution": false
+    }
+   }
+  },
+  {
+   "id": "89f34fab-f572-4ae4-aa54-b6a24a8e35f4",
+   "name": "Журнал: отчёт отправлен",
+   "type": "n8n-nodes-base.httpRequest",
+   "typeVersion": 4.2,
+   "position": [
+    1320,
+    220
+   ],
+   "parameters": {
+    "method": "POST",
+    "url": "https://stitctqeftjozfsunjqo.supabase.co/rest/v1/rpc/flow_report",
+    "authentication": "genericCredentialType",
+    "genericAuthType": "httpHeaderAuth",
+    "options": {},
+    "sendBody": true,
+    "contentType": "json",
+    "specifyBody": "json",
+    "jsonBody": "={{ JSON.stringify({p_flow: \"F12\", p_record_id: $now.setZone('Asia/Tbilisi').toFormat('dd.MM.yyyy'), p_status: \"Успех\", p_details: \"Отчёт отправлен директору в Telegram\"}) }}"
+   },
+   "credentials": {
+    "httpHeaderAuth": {
+     "id": "evrxJLAp1n33e4Y3",
+     "name": "Supabase FixPoint"
+    }
+   }
+  },
+  {
+   "id": "b9dead9a-87d5-4481-a853-033c6f461f11",
+   "name": "Журнал: ошибка Telegram",
+   "type": "n8n-nodes-base.httpRequest",
+   "typeVersion": 4.2,
+   "position": [
+    1320,
+    380
+   ],
+   "parameters": {
+    "method": "POST",
+    "url": "https://stitctqeftjozfsunjqo.supabase.co/rest/v1/rpc/flow_report",
+    "authentication": "genericCredentialType",
+    "genericAuthType": "httpHeaderAuth",
+    "options": {},
+    "sendBody": true,
+    "contentType": "json",
+    "specifyBody": "json",
+    "jsonBody": "={{ JSON.stringify({p_flow: \"F12\", p_record_id: $now.setZone('Asia/Tbilisi').toFormat('dd.MM.yyyy'), p_status: \"Ошибка\", p_details: \"Telegram: \" + ($json.error && ($json.error.message || $json.error) || \"ошибка отправки\")}) }}"
+   },
+   "credentials": {
+    "httpHeaderAuth": {
+     "id": "evrxJLAp1n33e4Y3",
+     "name": "Supabase FixPoint"
+    }
+   }
+  }
+ ],
+ "connections": {
+  "Каждый день в 20:30": {
+   "main": [
+    [
+     {
+      "node": "Показатели дня + подсказка",
+      "type": "main",
+      "index": 0
+     }
+    ]
+   ]
+  },
+  "Каждые 60 секунд (кнопка «Отчёт сейчас»)": {
+   "main": [
+    [
+     {
+      "node": "Взять события F12",
+      "type": "main",
+      "index": 0
+     }
+    ]
+   ]
+  },
+  "Взять события F12": {
+   "main": [
+    [
+     {
+      "node": "Показатели дня + подсказка",
+      "type": "main",
+      "index": 0
+     }
+    ]
+   ]
+  },
+  "Показатели дня + подсказка": {
+   "main": [
+    [
+     {
+      "node": "Gemini: выводы для директора",
+      "type": "main",
+      "index": 0
+     }
+    ]
+   ]
+  },
+  "Gemini: выводы для директора": {
+   "main": [
+    [
+     {
+      "node": "Сохранить отчёт",
+      "type": "main",
+      "index": 0
+     }
+    ]
+   ]
+  },
+  "Сохранить отчёт": {
+   "main": [
+    [
+     {
+      "node": "Telegram: отчёт директору",
+      "type": "main",
+      "index": 0
+     }
+    ]
+   ]
+  },
+  "Telegram: отчёт директору": {
+   "main": [
+    [
+     {
+      "node": "Журнал: отчёт отправлен",
+      "type": "main",
+      "index": 0
+     }
+    ],
+    [
+     {
+      "node": "Журнал: ошибка Telegram",
+      "type": "main",
+      "index": 0
+     }
+    ]
+   ]
+  }
+ },
+ "active": false,
+ "settings": {
+  "executionOrder": "v1",
+  "timezone": "Asia/Tbilisi"
+ },
+ "pinData": {}
+}
