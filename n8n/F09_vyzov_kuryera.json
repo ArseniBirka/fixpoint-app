@@ -1,9 +1,9 @@
 {
- "id": "FxpF08Vyezd00001",
- "name": "F08 Новый выезд → маршрут курьеру",
+ "id": "FxpF09Kuryer0001",
+ "name": "F09 Вызов курьера → маршрут курьеру",
  "nodes": [
   {
-   "id": "11ce7dc0-29fd-4292-aa89-2a630aa03ba8",
+   "id": "730d82ab-e5f3-4133-a77f-b494a1001b39",
    "name": "Каждые 30 секунд",
    "type": "n8n-nodes-base.scheduleTrigger",
    "typeVersion": 1.2,
@@ -23,8 +23,8 @@
    }
   },
   {
-   "id": "f7c4d1db-491c-4020-be4c-a3428898f698",
-   "name": "Взять события F08",
+   "id": "4fb11155-b62e-4cda-a75c-5d3c7f23b871",
+   "name": "Взять события F09",
    "type": "n8n-nodes-base.httpRequest",
    "typeVersion": 4.2,
    "position": [
@@ -40,7 +40,7 @@
     "sendBody": true,
     "contentType": "json",
     "specifyBody": "json",
-    "jsonBody": "{\"p_flow\": \"F08\", \"p_limit\": 5}"
+    "jsonBody": "{\"p_flow\": \"F09\", \"p_limit\": 5}"
    },
    "credentials": {
     "httpHeaderAuth": {
@@ -52,7 +52,7 @@
    "notesInFlow": true
   },
   {
-   "id": "814763e4-a26c-4c86-af5c-a2078c9ebfa2",
+   "id": "0a671e21-9f40-4723-b03e-1e896fb4bbc1",
    "name": "Назначить курьера и собрать маршрут",
    "type": "n8n-nodes-base.httpRequest",
    "typeVersion": 4.2,
@@ -81,7 +81,7 @@
    "notesInFlow": true
   },
   {
-   "id": "44f71e88-71af-418a-8d9d-282c4e94163b",
+   "id": "56956e3a-09f5-4aa8-9fa0-421563642f7f",
    "name": "Нужно отправить?",
    "type": "n8n-nodes-base.if",
    "typeVersion": 2,
@@ -98,7 +98,7 @@
      },
      "conditions": [
       {
-       "id": "ac63c4d9-8026-4319-ab2e-d54db5e8b407",
+       "id": "14f88b36-30a9-47ae-a4cc-c5e99aeeec91",
        "leftValue": "={{ $json.send }}",
        "rightValue": "",
        "operator": {
@@ -114,7 +114,7 @@
    }
   },
   {
-   "id": "839fbd14-d2b4-4cf2-86ed-b21a03b9ed39",
+   "id": "14c98802-951f-4a22-bd34-a5e471102a19",
    "name": "Есть чат курьера?",
    "type": "n8n-nodes-base.if",
    "typeVersion": 2,
@@ -131,7 +131,7 @@
      },
      "conditions": [
       {
-       "id": "7029d836-a37b-4217-8ea0-362128b5be0e",
+       "id": "5c56a8de-cb83-43e3-8c4a-60ac2d013993",
        "leftValue": "={{ $json.chat_id }}",
        "rightValue": "",
        "operator": {
@@ -147,7 +147,7 @@
    }
   },
   {
-   "id": "6f0985da-4da6-439f-9d61-25f4d1de8412",
+   "id": "3b5b8de4-c9d3-4406-9a04-f87fe92e510d",
    "name": "Telegram: маршрут курьеру",
    "type": "n8n-nodes-base.telegram",
    "typeVersion": 1.2,
@@ -172,7 +172,7 @@
    }
   },
   {
-   "id": "57142296-650e-4756-af28-04b39dc0189a",
+   "id": "cc2ba11e-2b9e-490a-ae1e-7e092436efb1",
    "name": "Журнал: курьер уведомлён",
    "type": "n8n-nodes-base.httpRequest",
    "typeVersion": 4.2,
@@ -189,7 +189,7 @@
     "sendBody": true,
     "contentType": "json",
     "specifyBody": "json",
-    "jsonBody": "={{ JSON.stringify({p_flow: \"F08\", p_record_id: $('Взять события F08').item.json.record.id, p_status: \"Успех\", p_details: \"Курьер \" + $('Назначить курьера и собрать маршрут').item.json.courier + \" получил маршрут в Telegram\"}) }}"
+    "jsonBody": "={{ JSON.stringify({p_flow: \"F09\", p_record_id: $('Взять события F09').item.json.record.id, p_status: \"Успех\", p_details: \"Курьер \" + $('Назначить курьера и собрать маршрут').item.json.courier + \" получил маршрут в Telegram\"}) }}"
    },
    "credentials": {
     "httpHeaderAuth": {
@@ -199,7 +199,7 @@
    }
   },
   {
-   "id": "ca7f9f0d-bb83-4448-a212-4cca711c91db",
+   "id": "cc0ca1bd-43b4-4c76-9e4e-aa3d60d0fd44",
    "name": "Журнал: ошибка Telegram",
    "type": "n8n-nodes-base.httpRequest",
    "typeVersion": 4.2,
@@ -216,7 +216,7 @@
     "sendBody": true,
     "contentType": "json",
     "specifyBody": "json",
-    "jsonBody": "={{ JSON.stringify({p_flow: \"F08\", p_record_id: $('Взять события F08').item.json.record.id, p_status: \"Ошибка\", p_details: \"Telegram: \" + ($json.error && ($json.error.message || $json.error) || \"ошибка отправки\")}) }}"
+    "jsonBody": "={{ JSON.stringify({p_flow: \"F09\", p_record_id: $('Взять события F09').item.json.record.id, p_status: \"Ошибка\", p_details: \"Telegram: \" + ($json.error && ($json.error.message || $json.error) || \"ошибка отправки\")}) }}"
    },
    "credentials": {
     "httpHeaderAuth": {
@@ -231,14 +231,14 @@
    "main": [
     [
      {
-      "node": "Взять события F08",
+      "node": "Взять события F09",
       "type": "main",
       "index": 0
      }
     ]
    ]
   },
-  "Взять события F08": {
+  "Взять события F09": {
    "main": [
     [
      {
