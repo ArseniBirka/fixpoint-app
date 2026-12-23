@@ -3,11 +3,11 @@
  "name": "F11 Фото накладной → склад (ИИ)",
  "nodes": [
   {
-   "id": "c66ef77c-1793-4932-8537-080a4e5cec28",
+   "id": "00bf6181-ff0e-4adc-80a5-15f4dc6bea89",
    "name": "Форма: фото накладной",
    "type": "n8n-nodes-base.formTrigger",
    "typeVersion": 2.2,
-   "webhookId": "fixpoint-nakladnaya-form",
+   "webhookId": "fixpoint-nakladnaya",
    "position": [
     0,
     300
@@ -36,7 +36,7 @@
    }
   },
   {
-   "id": "b7cb5c11-1986-4e87-b322-cdafa229a080",
+   "id": "c07e0c00-38c7-4ef0-aecd-7ef1c75c91e2",
    "name": "Справочник склада + подсказка",
    "type": "n8n-nodes-base.httpRequest",
    "typeVersion": 4.2,
@@ -63,7 +63,7 @@
    }
   },
   {
-   "id": "111dfbf6-a00e-4b2d-8907-50f779cbdd98",
+   "id": "7e3f6d50-9c08-4cbb-89fa-7de5437572c7",
    "name": "Фото в base64",
    "type": "n8n-nodes-base.extractFromFile",
    "typeVersion": 1,
@@ -79,7 +79,7 @@
    }
   },
   {
-   "id": "8dbadb3f-9b61-44c4-b1b4-4256eee40e2a",
+   "id": "3b7ff1ff-1630-4fcf-a27a-7fb071ae229a",
    "name": "Gemini: распознать накладную",
    "type": "n8n-nodes-base.httpRequest",
    "typeVersion": 4.2,
@@ -112,7 +112,7 @@
    "onError": "continueRegularOutput"
   },
   {
-   "id": "4875fc8b-8f24-4651-9e1d-8a42c2d63908",
+   "id": "102bb6a0-556a-4613-9ac2-fdc8b531b1f1",
    "name": "Оприходовать на склад",
    "type": "n8n-nodes-base.httpRequest",
    "typeVersion": 4.2,
@@ -141,7 +141,7 @@
    "notesInFlow": true
   },
   {
-   "id": "6b2f0995-dbd5-4e02-970f-a1a4ea8b87be",
+   "id": "6f4055ab-9b1f-4a17-80bb-611e50632138",
    "name": "Telegram: накладная оприходована",
    "type": "n8n-nodes-base.telegram",
    "typeVersion": 1.2,
@@ -165,7 +165,7 @@
    }
   },
   {
-   "id": "b5f9bdab-2fb1-4892-9cdb-c0e80831ab2f",
+   "id": "637c31a5-34b8-4eda-9035-e9142def0cae",
    "name": "Показать результат",
    "type": "n8n-nodes-base.form",
    "typeVersion": 1,
