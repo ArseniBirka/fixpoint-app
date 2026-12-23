@@ -3,7 +3,7 @@
  "name": "F11 Фото накладной → склад (ИИ)",
  "nodes": [
   {
-   "id": "00bf6181-ff0e-4adc-80a5-15f4dc6bea89",
+   "id": "68cf9c14-26b6-461d-9053-ae415560cbbc",
    "name": "Форма: фото накладной",
    "type": "n8n-nodes-base.formTrigger",
    "typeVersion": 2.2,
@@ -36,12 +36,12 @@
    }
   },
   {
-   "id": "c07e0c00-38c7-4ef0-aecd-7ef1c75c91e2",
+   "id": "d4fb4494-8059-4648-97cb-567d26530d1c",
    "name": "Справочник склада + подсказка",
    "type": "n8n-nodes-base.httpRequest",
    "typeVersion": 4.2,
    "position": [
-    220,
+    440,
     300
    ],
    "parameters": {
@@ -63,23 +63,23 @@
    }
   },
   {
-   "id": "7e3f6d50-9c08-4cbb-89fa-7de5437572c7",
+   "id": "8746aab4-28d2-4d64-9b0c-6b0a2ecbcc18",
    "name": "Фото в base64",
    "type": "n8n-nodes-base.extractFromFile",
    "typeVersion": 1,
    "position": [
-    440,
+    220,
     300
    ],
    "parameters": {
     "operation": "binaryToPropery",
-    "binaryPropertyName": "={{ Object.keys($('Форма: фото накладной').item.binary)[0] }}",
+    "binaryPropertyName": "={{ Object.keys($binary)[0] }}",
     "destinationKey": "photo_b64",
     "options": {}
    }
   },
   {
-   "id": "3b7ff1ff-1630-4fcf-a27a-7fb071ae229a",
+   "id": "68ad4d23-0275-4ead-92ea-237509ce1023",
    "name": "Gemini: распознать накладную",
    "type": "n8n-nodes-base.httpRequest",
    "typeVersion": 4.2,
@@ -98,7 +98,7 @@
     "sendBody": true,
     "contentType": "json",
     "specifyBody": "json",
-    "jsonBody": "={\n  \"contents\": [{\"parts\": [\n    {\"text\": \"{{ $('Справочник склада + подсказка').item.json.prompt_json }}\"},\n    {\"inline_data\": {\"mime_type\": \"{{ Object.values($('Форма: фото накладной').item.binary)[0].mimeType }}\", \"data\": \"{{ $json.photo_b64 }}\"}}\n  ]}],\n  \"generationConfig\": {\"responseMimeType\": \"application/json\", \"temperature\": 0.1}\n}"
+    "jsonBody": "={\n  \"contents\": [{\"parts\": [\n    {\"text\": \"{{ $json.prompt_json }}\"},\n    {\"inline_data\": {\"mime_type\": \"{{ Object.values($('Форма: фото накладной').item.binary)[0].mimeType }}\", \"data\": \"{{ $('Фото в base64').item.json.photo_b64 }}\"}}\n  ]}],\n  \"generationConfig\": {\"responseMimeType\": \"application/json\", \"temperature\": 0.1}\n}"
    },
    "credentials": {
     "httpHeaderAuth": {
@@ -112,7 +112,7 @@
    "onError": "continueRegularOutput"
   },
   {
-   "id": "102bb6a0-556a-4613-9ac2-fdc8b531b1f1",
+   "id": "e5caf03f-8e0f-4ebc-8f14-c76960f3423b",
    "name": "Оприходовать на склад",
    "type": "n8n-nodes-base.httpRequest",
    "typeVersion": 4.2,
@@ -141,7 +141,7 @@
    "notesInFlow": true
   },
   {
-   "id": "6f4055ab-9b1f-4a17-80bb-611e50632138",
+   "id": "87d58f6b-470b-4f80-aa7d-88d2aa40b2a9",
    "name": "Telegram: накладная оприходована",
    "type": "n8n-nodes-base.telegram",
    "typeVersion": 1.2,
@@ -165,7 +165,7 @@
    }
   },
   {
-   "id": "637c31a5-34b8-4eda-9035-e9142def0cae",
+   "id": "5a938e8a-cc3d-4fb3-a8e5-54853157e87b",
    "name": "Показать результат",
    "type": "n8n-nodes-base.form",
    "typeVersion": 1,
@@ -187,17 +187,6 @@
    "main": [
     [
      {
-      "node": "Справочник склада + подсказка",
-      "type": "main",
-      "index": 0
-     }
-    ]
-   ]
-  },
-  "Справочник склада + подсказка": {
-   "main": [
-    [
-     {
       "node": "Фото в base64",
       "type": "main",
       "index": 0
@@ -206,6 +195,17 @@
    ]
   },
   "Фото в base64": {
+   "main": [
+    [
+     {
+      "node": "Справочник склада + подсказка",
+      "type": "main",
+      "index": 0
+     }
+    ]
+   ]
+  },
+  "Справочник склада + подсказка": {
    "main": [
     [
      {
