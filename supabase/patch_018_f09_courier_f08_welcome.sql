@@ -6,6 +6,8 @@
 -- доставить — если заказ готов). Создание выезда запускает F09: база назначает свободного курьера,
 -- курьер получает в Telegram адрес, маршрут, телефон клиента и сумму к оплате.
 
+alter table visits add column if not exists notified_at timestamptz;
+
 create or replace function trg_visits_flows() returns trigger
 language plpgsql security definer set search_path = public as $$
 begin
