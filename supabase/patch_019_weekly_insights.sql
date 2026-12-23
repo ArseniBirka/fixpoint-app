@@ -56,7 +56,7 @@ $$;
 -- ---------- Шаг 1 в n8n: показатели двух недель + подсказка ----------
 create or replace function weekly_context() returns jsonb
 language plpgsql stable security definer set search_path = public as $$
-declare v_to date := (now() at time zone 'Asia/Tbilisi')::date - 1; cur jsonb; prev jsonb;
+declare v_to date := (now() at time zone 'Asia/Tbilisi')::date;  -- последние 7 дней, включая сегодня cur jsonb; prev jsonb;
 begin
   cur := period_stats(v_to - 6, v_to);
   prev := period_stats(v_to - 13, v_to - 7);
@@ -79,10 +79,9 @@ end $$;
 create or replace function weekly_report_save(text) returns jsonb
 language plpgsql security definer set search_path = public as $$
 declare
-  v_to date := (now() at time zone 'Asia/Tbilisi')::date - 1;
+  v_to date := (now() at time zone 'Asia/Tbilisi')::date;  -- последние 7 дней, включая сегодня
   cur jsonb := period_stats(v_to - 6, v_to); prev jsonb := period_stats(v_to - 13, v_to - 7);
   v_res jsonb; v_ai text; v_text text;
-  arrow constant text := '';
 begin
   begin
     v_res := gemini_json($1);
