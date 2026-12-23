@@ -1,0 +1,297 @@
+{
+ "id": "FxpF01NewOrder01",
+ "name": "F01 Новый заказ → уведомление приёмщику",
+ "nodes": [
+  {
+   "id": "6a80350e-826e-411b-8570-716e6635d350",
+   "name": "Каждые 30 секунд",
+   "type": "n8n-nodes-base.scheduleTrigger",
+   "typeVersion": 1.2,
+   "position": [
+    0,
+    300
+   ],
+   "parameters": {
+    "rule": {
+     "interval": [
+      {
+       "field": "seconds",
+       "secondsInterval": 30
+      }
+     ]
+    }
+   }
+  },
+  {
+   "id": "adf01ebb-337e-46c0-894b-1bbef04301ec",
+   "name": "Взять события F01",
+   "type": "n8n-nodes-base.httpRequest",
+   "typeVersion": 4.2,
+   "position": [
+    220,
+    300
+   ],
+   "parameters": {
+    "method": "POST",
+    "url": "https://stitctqeftjozfsunjqo.supabase.co/rest/v1/rpc/flow_take",
+    "authentication": "genericCredentialType",
+    "genericAuthType": "httpHeaderAuth",
+    "options": {},
+    "sendBody": true,
+    "contentType": "json",
+    "specifyBody": "json",
+    "jsonBody": "{\"p_flow\": \"F01\", \"p_limit\": 5}"
+   },
+   "credentials": {
+    "httpHeaderAuth": {
+     "id": "evrxJLAp1n33e4Y3",
+     "name": "Supabase FixPoint"
+    }
+   },
+   "notes": "Очередь событий из базы (flow_queue)",
+   "notesInFlow": true
+  },
+  {
+   "id": "79bc426d-4a87-487f-9320-997365fd1cfb",
+   "name": "Текст уведомления",
+   "type": "n8n-nodes-base.httpRequest",
+   "typeVersion": 4.2,
+   "position": [
+    440,
+    300
+   ],
+   "parameters": {
+    "method": "POST",
+    "url": "https://stitctqeftjozfsunjqo.supabase.co/rest/v1/rpc/order_notice",
+    "authentication": "genericCredentialType",
+    "genericAuthType": "httpHeaderAuth",
+    "options": {},
+    "sendBody": true,
+    "contentType": "json",
+    "specifyBody": "json",
+    "jsonBody": "={\"p_id\": \"{{ $json.record.id }}\"}"
+   },
+   "credentials": {
+    "httpHeaderAuth": {
+     "id": "evrxJLAp1n33e4Y3",
+     "name": "Supabase FixPoint"
+    }
+   }
+  },
+  {
+   "id": "0ff155ff-b9fc-472f-b5cc-4ea3983d585a",
+   "name": "Чат приёмщика указан?",
+   "type": "n8n-nodes-base.if",
+   "typeVersion": 2,
+   "position": [
+    660,
+    300
+   ],
+   "parameters": {
+    "conditions": {
+     "options": {
+      "caseSensitive": true,
+      "leftValue": "",
+      "typeValidation": "loose"
+     },
+     "conditions": [
+      {
+       "id": "a5741b9f-d79e-4ac5-9acf-50fe224c9675",
+       "leftValue": "={{ $json.chat_id }}",
+       "rightValue": "",
+       "operator": {
+        "type": "string",
+        "operation": "notEmpty",
+        "singleValue": true
+       }
+      }
+     ],
+     "combinator": "and"
+    },
+    "options": {}
+   }
+  },
+  {
+   "id": "6aee7a97-a0e8-42c0-8fe5-1128adb88bf0",
+   "name": "Telegram: сообщение приёмщику",
+   "type": "n8n-nodes-base.telegram",
+   "typeVersion": 1.2,
+   "position": [
+    880,
+    220
+   ],
+   "credentials": {
+    "telegramApi": {
+     "id": "YFjp6nInJwhjJCM1",
+     "name": "Telegram FixPoint"
+    }
+   },
+   "onError": "continueErrorOutput",
+   "parameters": {
+    "chatId": "={{ $json.chat_id }}",
+    "text": "={{ $json.text }}",
+    "additionalFields": {
+     "appendAttribution": false
+    }
+   }
+  },
+  {
+   "id": "d9486674-a78f-4b99-bf11-266983f56a35",
+   "name": "Журнал: отправлено",
+   "type": "n8n-nodes-base.httpRequest",
+   "typeVersion": 4.2,
+   "position": [
+    1100,
+    140
+   ],
+   "parameters": {
+    "method": "POST",
+    "url": "https://stitctqeftjozfsunjqo.supabase.co/rest/v1/rpc/flow_report",
+    "authentication": "genericCredentialType",
+    "genericAuthType": "httpHeaderAuth",
+    "options": {},
+    "sendBody": true,
+    "contentType": "json",
+    "specifyBody": "json",
+    "jsonBody": "={{ JSON.stringify({p_flow: \"F01\", p_record_id: $('Текст уведомления').item.json.id, p_status: \"Успех\", p_details: \"Уведомление отправлено приёмщику в Telegram\"}) }}"
+   },
+   "credentials": {
+    "httpHeaderAuth": {
+     "id": "evrxJLAp1n33e4Y3",
+     "name": "Supabase FixPoint"
+    }
+   }
+  },
+  {
+   "id": "52b1f5db-f8f6-4c61-b22d-75313dcecd7c",
+   "name": "Журнал: ошибка Telegram",
+   "type": "n8n-nodes-base.httpRequest",
+   "typeVersion": 4.2,
+   "position": [
+    1100,
+    300
+   ],
+   "parameters": {
+    "method": "POST",
+    "url": "https://stitctqeftjozfsunjqo.supabase.co/rest/v1/rpc/flow_report",
+    "authentication": "genericCredentialType",
+    "genericAuthType": "httpHeaderAuth",
+    "options": {},
+    "sendBody": true,
+    "contentType": "json",
+    "specifyBody": "json",
+    "jsonBody": "={{ JSON.stringify({p_flow: \"F01\", p_record_id: $('Текст уведомления').item.json.id, p_status: \"Ошибка\", p_details: \"Telegram: \" + ($json.error && ($json.error.message || $json.error) || \"ошибка отправки\")}) }}"
+   },
+   "credentials": {
+    "httpHeaderAuth": {
+     "id": "evrxJLAp1n33e4Y3",
+     "name": "Supabase FixPoint"
+    }
+   }
+  },
+  {
+   "id": "883d9582-86b0-4317-9981-833afce8e23e",
+   "name": "Журнал: нет чата",
+   "type": "n8n-nodes-base.httpRequest",
+   "typeVersion": 4.2,
+   "position": [
+    880,
+    440
+   ],
+   "parameters": {
+    "method": "POST",
+    "url": "https://stitctqeftjozfsunjqo.supabase.co/rest/v1/rpc/flow_report",
+    "authentication": "genericCredentialType",
+    "genericAuthType": "httpHeaderAuth",
+    "options": {},
+    "sendBody": true,
+    "contentType": "json",
+    "specifyBody": "json",
+    "jsonBody": "={{ JSON.stringify({p_flow: \"F01\", p_record_id: $('Текст уведомления').item.json.id, p_status: \"Ошибка\", p_details: \"Не указан telegram_chat_id в таблице app_settings\"}) }}"
+   },
+   "credentials": {
+    "httpHeaderAuth": {
+     "id": "evrxJLAp1n33e4Y3",
+     "name": "Supabase FixPoint"
+    }
+   }
+  }
+ ],
+ "connections": {
+  "Каждые 30 секунд": {
+   "main": [
+    [
+     {
+      "node": "Взять события F01",
+      "type": "main",
+      "index": 0
+     }
+    ]
+   ]
+  },
+  "Взять события F01": {
+   "main": [
+    [
+     {
+      "node": "Текст уведомления",
+      "type": "main",
+      "index": 0
+     }
+    ]
+   ]
+  },
+  "Текст уведомления": {
+   "main": [
+    [
+     {
+      "node": "Чат приёмщика указан?",
+      "type": "main",
+      "index": 0
+     }
+    ]
+   ]
+  },
+  "Чат приёмщика указан?": {
+   "main": [
+    [
+     {
+      "node": "Telegram: сообщение приёмщику",
+      "type": "main",
+      "index": 0
+     }
+    ],
+    [
+     {
+      "node": "Журнал: нет чата",
+      "type": "main",
+      "index": 0
+     }
+    ]
+   ]
+  },
+  "Telegram: сообщение приёмщику": {
+   "main": [
+    [
+     {
+      "node": "Журнал: отправлено",
+      "type": "main",
+      "index": 0
+     }
+    ],
+    [
+     {
+      "node": "Журнал: ошибка Telegram",
+      "type": "main",
+      "index": 0
+     }
+    ]
+   ]
+  }
+ },
+ "active": false,
+ "settings": {
+  "executionOrder": "v1",
+  "timezone": "Asia/Tbilisi"
+ },
+ "pinData": {}
+}

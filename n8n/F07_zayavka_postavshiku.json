@@ -3,7 +3,7 @@
  "name": "F07 Мало запчастей → заявка поставщику",
  "nodes": [
   {
-   "id": "8cb11d8a-313d-4cd9-95a4-de4ce92b92c7",
+   "id": "62a38bba-8dda-4625-899d-7cb125b4ad3b",
    "name": "Каждые 60 секунд",
    "type": "n8n-nodes-base.scheduleTrigger",
    "typeVersion": 1.2,
@@ -23,7 +23,7 @@
    }
   },
   {
-   "id": "0aebe7d2-d096-462b-b8bc-759d72c00369",
+   "id": "ce85cf25-5df3-4e52-8d77-2d3d9262f3d5",
    "name": "Взять события F07",
    "type": "n8n-nodes-base.httpRequest",
    "typeVersion": 4.2,
@@ -52,7 +52,7 @@
    "notesInFlow": true
   },
   {
-   "id": "d9c4d831-dac3-48af-8000-31f3a6f389dc",
+   "id": "79e099b5-0293-470f-8f7f-99c2061bcc3c",
    "name": "Подготовить заявку (расчёт количества)",
    "type": "n8n-nodes-base.httpRequest",
    "typeVersion": 4.2,
@@ -79,7 +79,7 @@
    }
   },
   {
-   "id": "8bac2ce7-1531-4ba9-a520-14f0b3010bf1",
+   "id": "83b82a4b-fbc1-4385-a92f-8c6b14eb8271",
    "name": "Нужна новая заявка?",
    "type": "n8n-nodes-base.if",
    "typeVersion": 2,
@@ -96,7 +96,7 @@
      },
      "conditions": [
       {
-       "id": "e002746c-7084-48d0-bebf-4990ddd5d122",
+       "id": "288ac2d3-7880-4942-a09d-edac768c4ee7",
        "leftValue": "={{ $json.skip }}",
        "rightValue": "",
        "operator": {
@@ -112,7 +112,7 @@
    }
   },
   {
-   "id": "bf76f56a-43d2-4ae6-8302-5cd48ebc93a8",
+   "id": "913ec47f-6413-4084-af36-b1649f7850a2",
    "name": "Gemini: письмо поставщику",
    "type": "n8n-nodes-base.httpRequest",
    "typeVersion": 4.2,
@@ -145,7 +145,7 @@
    "onError": "continueRegularOutput"
   },
   {
-   "id": "78a2ee02-45df-41fb-a476-325e1e320645",
+   "id": "bd7c9183-305b-44c3-a5b3-9e9dda976bd2",
    "name": "Записать заявку и письмо",
    "type": "n8n-nodes-base.httpRequest",
    "typeVersion": 4.2,
