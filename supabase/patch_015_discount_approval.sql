@@ -11,8 +11,12 @@ alter table orders add column if not exists discount_decided_at timestamptz;
 create or replace function trg_orders_discount() returns trigger
 language plpgsql security definer set search_path = public as $$
 begin
+  -- решение директора (discount_decide) ставит статус само — триггер его не трогает
+  if coalesce(current_setting('fixpoint.discount_decision', true), '') <> '' then
+    return new;
+  end if;
   if tg_op = 'INSERT' or new.discount is distinct from old.discount then
-    if new.discount > 10 and coalesce(current_setting('fixpoint.discount_decision', true), '') = '' then
+    if new.discount > 10 then
       new.discount_status := 'На согласовании';
       new.discount_requested_at := now();
       new.discount_ai_advice := null;
