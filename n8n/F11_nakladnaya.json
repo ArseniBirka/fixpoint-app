@@ -1,0 +1,259 @@
+{
+ "id": "FxpF11Nakladn001",
+ "name": "F11 Фото накладной → склад (ИИ)",
+ "nodes": [
+  {
+   "id": "c66ef77c-1793-4932-8537-080a4e5cec28",
+   "name": "Форма: фото накладной",
+   "type": "n8n-nodes-base.formTrigger",
+   "typeVersion": 2.2,
+   "webhookId": "fixpoint-nakladnaya-form",
+   "position": [
+    0,
+    300
+   ],
+   "parameters": {
+    "formTitle": "FixPoint · Накладная поставщика",
+    "formDescription": "Сфотографируйте накладную целиком и загрузите фото. ИИ распознает позиции и сам пополнит склад.",
+    "formFields": {
+     "values": [
+      {
+       "fieldLabel": "Фото накладной",
+       "fieldName": "invoice",
+       "fieldType": "file",
+       "requiredField": true,
+       "multipleFiles": false,
+       "acceptFileTypes": ".jpg,.jpeg,.png,.webp,.heic"
+      }
+     ]
+    },
+    "path": "fixpoint-nakladnaya",
+    "responseMode": "lastNode",
+    "options": {
+     "buttonLabel": "Распознать и оприходовать",
+     "appendAttribution": false
+    }
+   }
+  },
+  {
+   "id": "b7cb5c11-1986-4e87-b322-cdafa229a080",
+   "name": "Справочник склада + подсказка",
+   "type": "n8n-nodes-base.httpRequest",
+   "typeVersion": 4.2,
+   "position": [
+    220,
+    300
+   ],
+   "parameters": {
+    "method": "POST",
+    "url": "https://stitctqeftjozfsunjqo.supabase.co/rest/v1/rpc/invoice_prompt",
+    "authentication": "genericCredentialType",
+    "genericAuthType": "httpHeaderAuth",
+    "options": {},
+    "sendBody": true,
+    "contentType": "json",
+    "specifyBody": "json",
+    "jsonBody": "{}"
+   },
+   "credentials": {
+    "httpHeaderAuth": {
+     "id": "evrxJLAp1n33e4Y3",
+     "name": "Supabase FixPoint"
+    }
+   }
+  },
+  {
+   "id": "111dfbf6-a00e-4b2d-8907-50f779cbdd98",
+   "name": "Фото в base64",
+   "type": "n8n-nodes-base.extractFromFile",
+   "typeVersion": 1,
+   "position": [
+    440,
+    300
+   ],
+   "parameters": {
+    "operation": "binaryToPropery",
+    "binaryPropertyName": "={{ Object.keys($('Форма: фото накладной').item.binary)[0] }}",
+    "destinationKey": "photo_b64",
+    "options": {}
+   }
+  },
+  {
+   "id": "8dbadb3f-9b61-44c4-b1b4-4256eee40e2a",
+   "name": "Gemini: распознать накладную",
+   "type": "n8n-nodes-base.httpRequest",
+   "typeVersion": 4.2,
+   "position": [
+    660,
+    300
+   ],
+   "parameters": {
+    "method": "POST",
+    "url": "https://generativelanguage.googleapis.com/v1beta/models/gemini-3.5-flash-lite:generateContent",
+    "authentication": "genericCredentialType",
+    "genericAuthType": "httpHeaderAuth",
+    "options": {
+     "timeout": 60000
+    },
+    "sendBody": true,
+    "contentType": "json",
+    "specifyBody": "json",
+    "jsonBody": "={\n  \"contents\": [{\"parts\": [\n    {\"text\": \"{{ $('Справочник склада + подсказка').item.json.prompt_json }}\"},\n    {\"inline_data\": {\"mime_type\": \"{{ Object.values($('Форма: фото накладной').item.binary)[0].mimeType }}\", \"data\": \"{{ $json.photo_b64 }}\"}}\n  ]}],\n  \"generationConfig\": {\"responseMimeType\": \"application/json\", \"temperature\": 0.1}\n}"
+   },
+   "credentials": {
+    "httpHeaderAuth": {
+     "id": "SV7M0SzDde9vy3yd",
+     "name": "Gemini FixPoint"
+    }
+   },
+   "retryOnFail": true,
+   "maxTries": 4,
+   "waitBetweenTries": 5000,
+   "onError": "continueRegularOutput"
+  },
+  {
+   "id": "4875fc8b-8f24-4651-9e1d-8a42c2d63908",
+   "name": "Оприходовать на склад",
+   "type": "n8n-nodes-base.httpRequest",
+   "typeVersion": 4.2,
+   "position": [
+    880,
+    300
+   ],
+   "parameters": {
+    "method": "POST",
+    "url": "https://stitctqeftjozfsunjqo.supabase.co/rest/v1/rpc/invoice_apply",
+    "authentication": "genericCredentialType",
+    "genericAuthType": "httpHeaderAuth",
+    "options": {},
+    "sendBody": true,
+    "contentType": "raw",
+    "rawContentType": "text/plain",
+    "body": "={{ JSON.stringify($json) }}"
+   },
+   "credentials": {
+    "httpHeaderAuth": {
+     "id": "evrxJLAp1n33e4Y3",
+     "name": "Supabase FixPoint"
+    }
+   },
+   "notes": "Пополнить остатки, закрыть заявки F07",
+   "notesInFlow": true
+  },
+  {
+   "id": "6b2f0995-dbd5-4e02-970f-a1a4ea8b87be",
+   "name": "Telegram: накладная оприходована",
+   "type": "n8n-nodes-base.telegram",
+   "typeVersion": 1.2,
+   "position": [
+    1100,
+    300
+   ],
+   "credentials": {
+    "telegramApi": {
+     "id": "YFjp6nInJwhjJCM1",
+     "name": "Telegram FixPoint"
+    }
+   },
+   "onError": "continueRegularOutput",
+   "parameters": {
+    "chatId": "={{ $json.chat_id || '0' }}",
+    "text": "={{ $json.text }}",
+    "additionalFields": {
+     "appendAttribution": false
+    }
+   }
+  },
+  {
+   "id": "b5f9bdab-2fb1-4892-9cdb-c0e80831ab2f",
+   "name": "Показать результат",
+   "type": "n8n-nodes-base.form",
+   "typeVersion": 1,
+   "position": [
+    1320,
+    300
+   ],
+   "parameters": {
+    "operation": "completion",
+    "respondWith": "text",
+    "completionTitle": "={{ $('Оприходовать на склад').item.json.ok ? '✅ Накладная оприходована' : '⚠️ Нужна проверка' }}",
+    "completionMessage": "={{ $('Оприходовать на склад').item.json.text }}",
+    "options": {}
+   }
+  }
+ ],
+ "connections": {
+  "Форма: фото накладной": {
+   "main": [
+    [
+     {
+      "node": "Справочник склада + подсказка",
+      "type": "main",
+      "index": 0
+     }
+    ]
+   ]
+  },
+  "Справочник склада + подсказка": {
+   "main": [
+    [
+     {
+      "node": "Фото в base64",
+      "type": "main",
+      "index": 0
+     }
+    ]
+   ]
+  },
+  "Фото в base64": {
+   "main": [
+    [
+     {
+      "node": "Gemini: распознать накладную",
+      "type": "main",
+      "index": 0
+     }
+    ]
+   ]
+  },
+  "Gemini: распознать накладную": {
+   "main": [
+    [
+     {
+      "node": "Оприходовать на склад",
+      "type": "main",
+      "index": 0
+     }
+    ]
+   ]
+  },
+  "Оприходовать на склад": {
+   "main": [
+    [
+     {
+      "node": "Telegram: накладная оприходована",
+      "type": "main",
+      "index": 0
+     }
+    ]
+   ]
+  },
+  "Telegram: накладная оприходована": {
+   "main": [
+    [
+     {
+      "node": "Показать результат",
+      "type": "main",
+      "index": 0
+     }
+    ]
+   ]
+  }
+ },
+ "active": false,
+ "settings": {
+  "executionOrder": "v1",
+  "timezone": "Asia/Tbilisi"
+ },
+ "pinData": {}
+}
