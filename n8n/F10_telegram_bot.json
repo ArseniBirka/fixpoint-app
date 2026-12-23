@@ -3,7 +3,7 @@
  "name": "F10 Telegram-бот ИИ-приёмщик",
  "nodes": [
   {
-   "id": "4484b918-21ba-4084-adbf-5680ba5b9814",
+   "id": "0946f01a-5f5d-4e87-ab7f-36bc694fd796",
    "name": "Каждые 10 секунд",
    "type": "n8n-nodes-base.scheduleTrigger",
    "typeVersion": 1.2,
@@ -23,7 +23,7 @@
    }
   },
   {
-   "id": "9cc96cfe-d0f5-4c7d-9d48-8c4618817951",
+   "id": "f060f2ed-5d80-493d-9405-f68bc05e6807",
    "name": "Взять сообщения F10",
    "type": "n8n-nodes-base.httpRequest",
    "typeVersion": 4.2,
@@ -52,7 +52,7 @@
    "notesInFlow": true
   },
   {
-   "id": "ec4a3f41-ac5a-4d50-9ef4-6fe97f86b3ec",
+   "id": "110916d9-af88-4878-828e-5d911360ff83",
    "name": "Переписка + прайс + подсказка",
    "type": "n8n-nodes-base.httpRequest",
    "typeVersion": 4.2,
@@ -79,7 +79,7 @@
    }
   },
   {
-   "id": "386d1f44-412a-4317-ace0-27923a42cfeb",
+   "id": "e4869207-68f7-47d3-91d3-0e825c895c17",
    "name": "Нужен ИИ?",
    "type": "n8n-nodes-base.if",
    "typeVersion": 2,
@@ -96,7 +96,7 @@
      },
      "conditions": [
       {
-       "id": "5f58f3e7-a953-4d94-a2c6-9b4d579a9247",
+       "id": "c88358dc-f344-4acf-9c2f-360a8f166ba0",
        "leftValue": "={{ $json.reply }}",
        "rightValue": "",
        "operator": {
@@ -112,7 +112,7 @@
    }
   },
   {
-   "id": "fe10b373-dd8a-4bae-ae6b-ec80d48d02ae",
+   "id": "f638ddc9-61ee-4f11-b9c8-73e2695e1cfb",
    "name": "Gemini: ответ приёмщика",
    "type": "n8n-nodes-base.httpRequest",
    "typeVersion": 4.2,
@@ -145,7 +145,7 @@
    "onError": "continueRegularOutput"
   },
   {
-   "id": "83a9fe38-87bd-4d3f-8325-7381649b69a6",
+   "id": "eea5ed91-157c-489e-93a1-82c2eeeb8fbd",
    "name": "Сохранить ответ / создать заявку",
    "type": "n8n-nodes-base.httpRequest",
    "typeVersion": 4.2,
@@ -179,16 +179,253 @@
      "name": "Supabase FixPoint"
     }
    },
-   "notes": "Может создать клиента, устройство и заказ",
+   "notes": "Заявка, курьер, выбор доставки",
    "notesInFlow": true
   },
   {
-   "id": "fb5f75d4-fdfe-47dc-9273-0c05962ca39a",
-   "name": "Telegram: ответ клиенту",
+   "id": "36288126-9c06-4f13-bd33-cf259ae57316",
+   "name": "Какие кнопки показать?",
+   "type": "n8n-nodes-base.switch",
+   "typeVersion": 3.2,
+   "position": [
+    1320,
+    300
+   ],
+   "parameters": {
+    "mode": "rules",
+    "rules": {
+     "values": [
+      {
+       "conditions": {
+        "options": {
+         "caseSensitive": true,
+         "leftValue": "",
+         "typeValidation": "loose",
+         "version": 2
+        },
+        "conditions": [
+         {
+          "id": "04a9370b-3142-4dc1-ae2b-273874ed3850",
+          "leftValue": "={{ $json.keyboard }}",
+          "rightValue": "phone",
+          "operator": {
+           "type": "string",
+           "operation": "equals"
+          }
+         }
+        ],
+        "combinator": "and"
+       },
+       "renameOutput": true,
+       "outputKey": "phone"
+      },
+      {
+       "conditions": {
+        "options": {
+         "caseSensitive": true,
+         "leftValue": "",
+         "typeValidation": "loose",
+         "version": 2
+        },
+        "conditions": [
+         {
+          "id": "8347d419-7511-4786-bd50-8fa0c0d25564",
+          "leftValue": "={{ $json.keyboard }}",
+          "rightValue": "device",
+          "operator": {
+           "type": "string",
+           "operation": "equals"
+          }
+         }
+        ],
+        "combinator": "and"
+       },
+       "renameOutput": true,
+       "outputKey": "device"
+      },
+      {
+       "conditions": {
+        "options": {
+         "caseSensitive": true,
+         "leftValue": "",
+         "typeValidation": "loose",
+         "version": 2
+        },
+        "conditions": [
+         {
+          "id": "e3ffba94-6a90-4116-b617-34746dafd653",
+          "leftValue": "={{ $json.keyboard }}",
+          "rightValue": "delivery_in",
+          "operator": {
+           "type": "string",
+           "operation": "equals"
+          }
+         }
+        ],
+        "combinator": "and"
+       },
+       "renameOutput": true,
+       "outputKey": "delivery_in"
+      },
+      {
+       "conditions": {
+        "options": {
+         "caseSensitive": true,
+         "leftValue": "",
+         "typeValidation": "loose",
+         "version": 2
+        },
+        "conditions": [
+         {
+          "id": "0a5dfc99-fabf-4e80-ba08-fed5b4641f24",
+          "leftValue": "={{ $json.keyboard }}",
+          "rightValue": "confirm",
+          "operator": {
+           "type": "string",
+           "operation": "equals"
+          }
+         }
+        ],
+        "combinator": "and"
+       },
+       "renameOutput": true,
+       "outputKey": "confirm"
+      },
+      {
+       "conditions": {
+        "options": {
+         "caseSensitive": true,
+         "leftValue": "",
+         "typeValidation": "loose",
+         "version": 2
+        },
+        "conditions": [
+         {
+          "id": "a346dfe5-ee74-45bd-bca1-2374cefd0eec",
+          "leftValue": "={{ $json.keyboard }}",
+          "rightValue": "delivery_out",
+          "operator": {
+           "type": "string",
+           "operation": "equals"
+          }
+         }
+        ],
+        "combinator": "and"
+       },
+       "renameOutput": true,
+       "outputKey": "delivery_out"
+      }
+     ]
+    },
+    "options": {
+     "fallbackOutput": "extra",
+     "renameFallbackOutput": "без кнопок"
+    }
+   }
+  },
+  {
+   "id": "f2d5d303-b52d-4669-a394-b4eb38cf1e77",
+   "name": "Кнопка «Отправить номер»",
    "type": "n8n-nodes-base.telegram",
    "typeVersion": 1.2,
    "position": [
-    1320,
+    1560,
+    60
+   ],
+   "credentials": {
+    "telegramApi": {
+     "id": "YFjp6nInJwhjJCM1",
+     "name": "Telegram FixPoint"
+    }
+   },
+   "onError": "continueErrorOutput",
+   "parameters": {
+    "chatId": "={{ $json.chat_id }}",
+    "text": "={{ $json.reply }}",
+    "additionalFields": {
+     "appendAttribution": false
+    },
+    "replyMarkup": "replyKeyboard",
+    "replyKeyboard": {
+     "rows": [
+      {
+       "row": {
+        "buttons": [
+         {
+          "text": "📞 Отправить номер",
+          "additionalFields": {
+           "request_contact": true
+          }
+         }
+        ]
+       }
+      }
+     ]
+    },
+    "replyKeyboardOptions": {
+     "resize_keyboard": true,
+     "one_time_keyboard": true
+    }
+   }
+  },
+  {
+   "id": "9b4f6d6e-066f-40d5-90d8-c1fa690bc81c",
+   "name": "Кнопки: тип устройства",
+   "type": "n8n-nodes-base.telegram",
+   "typeVersion": 1.2,
+   "position": [
+    1560,
+    180
+   ],
+   "credentials": {
+    "telegramApi": {
+     "id": "YFjp6nInJwhjJCM1",
+     "name": "Telegram FixPoint"
+    }
+   },
+   "onError": "continueErrorOutput",
+   "parameters": {
+    "chatId": "={{ $json.chat_id }}",
+    "text": "={{ $json.reply }}",
+    "additionalFields": {
+     "appendAttribution": false
+    },
+    "replyMarkup": "replyKeyboard",
+    "replyKeyboard": {
+     "rows": [
+      {
+       "row": {
+        "buttons": [
+         {
+          "text": "📱 Смартфон",
+          "additionalFields": {}
+         },
+         {
+          "text": "💻 Ноутбук",
+          "additionalFields": {}
+         },
+         {
+          "text": "📟 Планшет",
+          "additionalFields": {}
+         }
+        ]
+       }
+      }
+     ]
+    },
+    "replyKeyboardOptions": {
+     "resize_keyboard": true,
+     "one_time_keyboard": true
+    }
+   }
+  },
+  {
+   "id": "ab6136fb-28c7-41f6-bf25-7fda35a104a3",
+   "name": "Кнопки: привезу сам / курьер",
+   "type": "n8n-nodes-base.telegram",
+   "typeVersion": 1.2,
+   "position": [
+    1560,
     300
    ],
    "credentials": {
@@ -203,16 +440,173 @@
     "text": "={{ $json.reply }}",
     "additionalFields": {
      "appendAttribution": false
+    },
+    "replyMarkup": "replyKeyboard",
+    "replyKeyboard": {
+     "rows": [
+      {
+       "row": {
+        "buttons": [
+         {
+          "text": "🏢 Привезу сам",
+          "additionalFields": {}
+         }
+        ]
+       }
+      },
+      {
+       "row": {
+        "buttons": [
+         {
+          "text": "🚚 Нужен курьер",
+          "additionalFields": {}
+         }
+        ]
+       }
+      }
+     ]
+    },
+    "replyKeyboardOptions": {
+     "resize_keyboard": true,
+     "one_time_keyboard": true
     }
    }
   },
   {
-   "id": "6664bc69-6d7f-4a9f-9aa3-77d8b022cdb8",
+   "id": "22ef1ddc-1c84-47e7-afb2-6cd9d3a0c6b6",
+   "name": "Кнопки: оформить / исправить",
+   "type": "n8n-nodes-base.telegram",
+   "typeVersion": 1.2,
+   "position": [
+    1560,
+    420
+   ],
+   "credentials": {
+    "telegramApi": {
+     "id": "YFjp6nInJwhjJCM1",
+     "name": "Telegram FixPoint"
+    }
+   },
+   "onError": "continueErrorOutput",
+   "parameters": {
+    "chatId": "={{ $json.chat_id }}",
+    "text": "={{ $json.reply }}",
+    "additionalFields": {
+     "appendAttribution": false
+    },
+    "replyMarkup": "replyKeyboard",
+    "replyKeyboard": {
+     "rows": [
+      {
+       "row": {
+        "buttons": [
+         {
+          "text": "✅ Оформить заявку",
+          "additionalFields": {}
+         },
+         {
+          "text": "✏️ Исправить",
+          "additionalFields": {}
+         }
+        ]
+       }
+      }
+     ]
+    },
+    "replyKeyboardOptions": {
+     "resize_keyboard": true,
+     "one_time_keyboard": true
+    }
+   }
+  },
+  {
+   "id": "958d2082-9e61-4878-9940-b1b7605f46bc",
+   "name": "Кнопки: заберу сам / доставка",
+   "type": "n8n-nodes-base.telegram",
+   "typeVersion": 1.2,
+   "position": [
+    1560,
+    540
+   ],
+   "credentials": {
+    "telegramApi": {
+     "id": "YFjp6nInJwhjJCM1",
+     "name": "Telegram FixPoint"
+    }
+   },
+   "onError": "continueErrorOutput",
+   "parameters": {
+    "chatId": "={{ $json.chat_id }}",
+    "text": "={{ $json.reply }}",
+    "additionalFields": {
+     "appendAttribution": false
+    },
+    "replyMarkup": "replyKeyboard",
+    "replyKeyboard": {
+     "rows": [
+      {
+       "row": {
+        "buttons": [
+         {
+          "text": "🏢 Заберу сам",
+          "additionalFields": {}
+         }
+        ]
+       }
+      },
+      {
+       "row": {
+        "buttons": [
+         {
+          "text": "🚚 Доставьте курьером",
+          "additionalFields": {}
+         }
+        ]
+       }
+      }
+     ]
+    },
+    "replyKeyboardOptions": {
+     "resize_keyboard": true,
+     "one_time_keyboard": true
+    }
+   }
+  },
+  {
+   "id": "82278f86-80e2-464f-85ae-4455ecaed47e",
+   "name": "Ответ без кнопок",
+   "type": "n8n-nodes-base.telegram",
+   "typeVersion": 1.2,
+   "position": [
+    1560,
+    660
+   ],
+   "credentials": {
+    "telegramApi": {
+     "id": "YFjp6nInJwhjJCM1",
+     "name": "Telegram FixPoint"
+    }
+   },
+   "onError": "continueErrorOutput",
+   "parameters": {
+    "chatId": "={{ $json.chat_id }}",
+    "text": "={{ $json.reply }}",
+    "additionalFields": {
+     "appendAttribution": false
+    },
+    "replyMarkup": "replyKeyboardRemove",
+    "replyKeyboardRemove": {
+     "remove_keyboard": true
+    }
+   }
+  },
+  {
+   "id": "c155b7c2-9f11-434a-ac72-d75b1d25770f",
    "name": "Журнал: ошибка Telegram",
    "type": "n8n-nodes-base.httpRequest",
    "typeVersion": 4.2,
    "position": [
-    1540,
+    1800,
     380
    ],
    "parameters": {
@@ -279,7 +673,7 @@
     ],
     [
      {
-      "node": "Telegram: ответ клиенту",
+      "node": "Какие кнопки показать?",
       "type": "main",
       "index": 0
      }
@@ -301,14 +695,120 @@
    "main": [
     [
      {
-      "node": "Telegram: ответ клиенту",
+      "node": "Какие кнопки показать?",
       "type": "main",
       "index": 0
      }
     ]
    ]
   },
-  "Telegram: ответ клиенту": {
+  "Какие кнопки показать?": {
+   "main": [
+    [
+     {
+      "node": "Кнопка «Отправить номер»",
+      "type": "main",
+      "index": 0
+     }
+    ],
+    [
+     {
+      "node": "Кнопки: тип устройства",
+      "type": "main",
+      "index": 0
+     }
+    ],
+    [
+     {
+      "node": "Кнопки: привезу сам / курьер",
+      "type": "main",
+      "index": 0
+     }
+    ],
+    [
+     {
+      "node": "Кнопки: оформить / исправить",
+      "type": "main",
+      "index": 0
+     }
+    ],
+    [
+     {
+      "node": "Кнопки: заберу сам / доставка",
+      "type": "main",
+      "index": 0
+     }
+    ],
+    [
+     {
+      "node": "Ответ без кнопок",
+      "type": "main",
+      "index": 0
+     }
+    ]
+   ]
+  },
+  "Кнопка «Отправить номер»": {
+   "main": [
+    [],
+    [
+     {
+      "node": "Журнал: ошибка Telegram",
+      "type": "main",
+      "index": 0
+     }
+    ]
+   ]
+  },
+  "Кнопки: тип устройства": {
+   "main": [
+    [],
+    [
+     {
+      "node": "Журнал: ошибка Telegram",
+      "type": "main",
+      "index": 0
+     }
+    ]
+   ]
+  },
+  "Кнопки: привезу сам / курьер": {
+   "main": [
+    [],
+    [
+     {
+      "node": "Журнал: ошибка Telegram",
+      "type": "main",
+      "index": 0
+     }
+    ]
+   ]
+  },
+  "Кнопки: оформить / исправить": {
+   "main": [
+    [],
+    [
+     {
+      "node": "Журнал: ошибка Telegram",
+      "type": "main",
+      "index": 0
+     }
+    ]
+   ]
+  },
+  "Кнопки: заберу сам / доставка": {
+   "main": [
+    [],
+    [
+     {
+      "node": "Журнал: ошибка Telegram",
+      "type": "main",
+      "index": 0
+     }
+    ]
+   ]
+  },
+  "Ответ без кнопок": {
    "main": [
     [],
     [
