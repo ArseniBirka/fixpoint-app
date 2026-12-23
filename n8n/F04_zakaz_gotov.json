@@ -3,7 +3,7 @@
  "name": "F04 Заказ готов → сообщение клиенту от ИИ",
  "nodes": [
   {
-   "id": "d8bf9944-ef23-4065-b0fd-a011a618cee9",
+   "id": "c9fb5b62-0ca3-480f-b767-9a00b36965e6",
    "name": "Каждые 60 секунд",
    "type": "n8n-nodes-base.scheduleTrigger",
    "typeVersion": 1.2,
@@ -23,7 +23,7 @@
    }
   },
   {
-   "id": "8deadd5b-b777-4622-a09f-7b580189ffcc",
+   "id": "039e6d29-142f-4965-bf54-a2c43d26b100",
    "name": "Взять события F04",
    "type": "n8n-nodes-base.httpRequest",
    "typeVersion": 4.2,
@@ -52,7 +52,7 @@
    "notesInFlow": true
   },
   {
-   "id": "d50c6cfb-f3f4-4ead-a2ff-e76a77a9a818",
+   "id": "db031b9d-2e63-4662-8303-e5b88e3ead82",
    "name": "Факты заказа + подсказка",
    "type": "n8n-nodes-base.httpRequest",
    "typeVersion": 4.2,
@@ -79,7 +79,7 @@
    }
   },
   {
-   "id": "95c32030-b9e7-4ef2-9952-731f8e1e2602",
+   "id": "b6b1c39f-1275-493e-ac91-47144200097c",
    "name": "Gemini: сообщение клиенту",
    "type": "n8n-nodes-base.httpRequest",
    "typeVersion": 4.2,
@@ -113,7 +113,7 @@
    }
   },
   {
-   "id": "9dfc9fcc-12c4-4305-b096-44413aae91bd",
+   "id": "43982997-ab25-4c57-9171-9293244b3eb6",
    "name": "Сохранить и показать клиенту",
    "type": "n8n-nodes-base.httpRequest",
    "typeVersion": 4.2,
@@ -138,7 +138,7 @@
     },
     "sendBody": true,
     "contentType": "raw",
-    "rawContentType": "application/json",
+    "rawContentType": "text/plain",
     "body": "={{ JSON.stringify($json) }}"
    },
    "credentials": {

@@ -3,7 +3,7 @@
  "name": "F02 Новая заявка → диагноз ИИ",
  "nodes": [
   {
-   "id": "43403c5b-b448-41fa-bec9-35a4a58ca045",
+   "id": "f77cc365-8ce7-4e12-bb0a-49f64b3750ea",
    "name": "Каждые 30 секунд",
    "type": "n8n-nodes-base.scheduleTrigger",
    "typeVersion": 1.2,
@@ -23,7 +23,7 @@
    }
   },
   {
-   "id": "e6edfb7b-079c-46f4-9f3f-5a46598fe819",
+   "id": "eb33c7f3-83ab-4583-b951-917b652a19f0",
    "name": "Взять события F02",
    "type": "n8n-nodes-base.httpRequest",
    "typeVersion": 4.2,
@@ -52,7 +52,7 @@
    "notesInFlow": true
   },
   {
-   "id": "75842d9b-424b-4292-b389-209aad9bb892",
+   "id": "61d4863c-5fb3-4ea1-a456-fd4ef9891be9",
    "name": "Данные заказа + подсказка",
    "type": "n8n-nodes-base.httpRequest",
    "typeVersion": 4.2,
@@ -79,7 +79,7 @@
    }
   },
   {
-   "id": "e52cacc9-ba5d-4156-ad70-8220e500739b",
+   "id": "07950085-bf36-4ed8-9f15-bed97ccfac8b",
    "name": "Есть фото?",
    "type": "n8n-nodes-base.if",
    "typeVersion": 2,
@@ -96,7 +96,7 @@
      },
      "conditions": [
       {
-       "id": "6176525e-0d4f-4f17-87ca-d39d9177e1a9",
+       "id": "1b2f1225-c515-44a3-a2e3-f50a5b746590",
        "leftValue": "={{ $json.photo_path }}",
        "rightValue": "",
        "operator": {
@@ -112,7 +112,7 @@
    }
   },
   {
-   "id": "204af664-75d4-49f0-849d-bfce7c8d26b2",
+   "id": "784f26ef-e641-4cc1-8c82-4d3791b893ca",
    "name": "Скачать фото поломки",
    "type": "n8n-nodes-base.httpRequest",
    "typeVersion": 4.2,
@@ -142,7 +142,7 @@
    }
   },
   {
-   "id": "6f31c40f-c2ea-40ec-9a0c-28f5e561affd",
+   "id": "518de36a-4221-416e-a970-cc0d1909a147",
    "name": "Фото в base64",
    "type": "n8n-nodes-base.extractFromFile",
    "typeVersion": 1,
@@ -158,7 +158,7 @@
    }
   },
   {
-   "id": "4e6c4d34-85df-4b5d-8efc-54fa9fa94674",
+   "id": "f31b90b3-89c3-49e6-850a-26cf4c395ee7",
    "name": "Gemini: диагноз по фото",
    "type": "n8n-nodes-base.httpRequest",
    "typeVersion": 4.2,
@@ -192,7 +192,7 @@
    }
   },
   {
-   "id": "5b9b7c7e-85cb-4f87-a002-6b2e6fbd68e3",
+   "id": "4fb07a0e-fd6e-4e52-8d2e-6764b07c9896",
    "name": "Записать диагноз (фото)",
    "type": "n8n-nodes-base.httpRequest",
    "typeVersion": 4.2,
@@ -217,7 +217,7 @@
     },
     "sendBody": true,
     "contentType": "raw",
-    "rawContentType": "application/json",
+    "rawContentType": "text/plain",
     "body": "={{ JSON.stringify($json) }}"
    },
    "credentials": {
@@ -228,7 +228,7 @@
    }
   },
   {
-   "id": "74f5efa9-20ae-4a15-9146-de7645585b04",
+   "id": "f6075930-bd3a-48c2-891d-424c10083ae9",
    "name": "Gemini: диагноз по описанию",
    "type": "n8n-nodes-base.httpRequest",
    "typeVersion": 4.2,
@@ -262,7 +262,7 @@
    }
   },
   {
-   "id": "74687ed1-853c-433f-be78-b4a823dceb1e",
+   "id": "35202594-6ccc-47d3-8aa9-47ce5679819a",
    "name": "Записать диагноз",
    "type": "n8n-nodes-base.httpRequest",
    "typeVersion": 4.2,
@@ -287,7 +287,7 @@
     },
     "sendBody": true,
     "contentType": "raw",
-    "rawContentType": "application/json",
+    "rawContentType": "text/plain",
     "body": "={{ JSON.stringify($json) }}"
    },
    "credentials": {
