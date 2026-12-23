@@ -39,7 +39,7 @@
           },
           {
             "name": "gemini_model",
-            "value": "gemini-flash-latest"
+            "value": "gemini-3.5-flash-lite"
           }
         ]
       },
