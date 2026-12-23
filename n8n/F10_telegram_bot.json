@@ -1,0 +1,330 @@
+{
+ "id": "FxpF10TgBot00001",
+ "name": "F10 Telegram-бот ИИ-приёмщик",
+ "nodes": [
+  {
+   "id": "4484b918-21ba-4084-adbf-5680ba5b9814",
+   "name": "Каждые 10 секунд",
+   "type": "n8n-nodes-base.scheduleTrigger",
+   "typeVersion": 1.2,
+   "position": [
+    0,
+    300
+   ],
+   "parameters": {
+    "rule": {
+     "interval": [
+      {
+       "field": "seconds",
+       "secondsInterval": 10
+      }
+     ]
+    }
+   }
+  },
+  {
+   "id": "9cc96cfe-d0f5-4c7d-9d48-8c4618817951",
+   "name": "Взять сообщения F10",
+   "type": "n8n-nodes-base.httpRequest",
+   "typeVersion": 4.2,
+   "position": [
+    220,
+    300
+   ],
+   "parameters": {
+    "method": "POST",
+    "url": "https://stitctqeftjozfsunjqo.supabase.co/rest/v1/rpc/flow_take",
+    "authentication": "genericCredentialType",
+    "genericAuthType": "httpHeaderAuth",
+    "options": {},
+    "sendBody": true,
+    "contentType": "json",
+    "specifyBody": "json",
+    "jsonBody": "{\"p_flow\": \"F10\", \"p_limit\": 5}"
+   },
+   "credentials": {
+    "httpHeaderAuth": {
+     "id": "evrxJLAp1n33e4Y3",
+     "name": "Supabase FixPoint"
+    }
+   },
+   "notes": "Очередь событий из базы (flow_queue)",
+   "notesInFlow": true
+  },
+  {
+   "id": "ec4a3f41-ac5a-4d50-9ef4-6fe97f86b3ec",
+   "name": "Переписка + прайс + подсказка",
+   "type": "n8n-nodes-base.httpRequest",
+   "typeVersion": 4.2,
+   "position": [
+    440,
+    300
+   ],
+   "parameters": {
+    "method": "POST",
+    "url": "https://stitctqeftjozfsunjqo.supabase.co/rest/v1/rpc/tg_context",
+    "authentication": "genericCredentialType",
+    "genericAuthType": "httpHeaderAuth",
+    "options": {},
+    "sendBody": true,
+    "contentType": "json",
+    "specifyBody": "json",
+    "jsonBody": "={{ JSON.stringify({p_chat: $json.record.chat_id, p_name: $json.record.name || null, p_has_text: $json.record.has_text}) }}"
+   },
+   "credentials": {
+    "httpHeaderAuth": {
+     "id": "evrxJLAp1n33e4Y3",
+     "name": "Supabase FixPoint"
+    }
+   }
+  },
+  {
+   "id": "386d1f44-412a-4317-ace0-27923a42cfeb",
+   "name": "Нужен ИИ?",
+   "type": "n8n-nodes-base.if",
+   "typeVersion": 2,
+   "position": [
+    660,
+    300
+   ],
+   "parameters": {
+    "conditions": {
+     "options": {
+      "caseSensitive": true,
+      "leftValue": "",
+      "typeValidation": "loose"
+     },
+     "conditions": [
+      {
+       "id": "5f58f3e7-a953-4d94-a2c6-9b4d579a9247",
+       "leftValue": "={{ $json.reply }}",
+       "rightValue": "",
+       "operator": {
+        "type": "string",
+        "operation": "empty",
+        "singleValue": true
+       }
+      }
+     ],
+     "combinator": "and"
+    },
+    "options": {}
+   }
+  },
+  {
+   "id": "fe10b373-dd8a-4bae-ae6b-ec80d48d02ae",
+   "name": "Gemini: ответ приёмщика",
+   "type": "n8n-nodes-base.httpRequest",
+   "typeVersion": 4.2,
+   "position": [
+    880,
+    380
+   ],
+   "parameters": {
+    "method": "POST",
+    "url": "https://generativelanguage.googleapis.com/v1beta/models/gemini-3.5-flash-lite:generateContent",
+    "authentication": "genericCredentialType",
+    "genericAuthType": "httpHeaderAuth",
+    "options": {
+     "timeout": 60000
+    },
+    "sendBody": true,
+    "contentType": "json",
+    "specifyBody": "json",
+    "jsonBody": "={\n  \"contents\": [{\"parts\": [{\"text\": \"{{ $json.prompt_json }}\"}]}],\n  \"generationConfig\": {\"responseMimeType\": \"application/json\", \"temperature\": 0.2}\n}"
+   },
+   "credentials": {
+    "httpHeaderAuth": {
+     "id": "SV7M0SzDde9vy3yd",
+     "name": "Gemini FixPoint"
+    }
+   },
+   "retryOnFail": true,
+   "maxTries": 4,
+   "waitBetweenTries": 5000,
+   "onError": "continueRegularOutput"
+  },
+  {
+   "id": "83a9fe38-87bd-4d3f-8325-7381649b69a6",
+   "name": "Сохранить ответ / создать заявку",
+   "type": "n8n-nodes-base.httpRequest",
+   "typeVersion": 4.2,
+   "position": [
+    1100,
+    380
+   ],
+   "parameters": {
+    "method": "POST",
+    "url": "https://stitctqeftjozfsunjqo.supabase.co/rest/v1/rpc/tg_save",
+    "authentication": "genericCredentialType",
+    "genericAuthType": "httpHeaderAuth",
+    "options": {},
+    "sendHeaders": true,
+    "headerParameters": {
+     "parameters": [
+      {
+       "name": "x-chat-id",
+       "value": "={{ String($('Взять сообщения F10').item.json.record.chat_id) }}"
+      }
+     ]
+    },
+    "sendBody": true,
+    "contentType": "raw",
+    "rawContentType": "text/plain",
+    "body": "={{ JSON.stringify($json) }}"
+   },
+   "credentials": {
+    "httpHeaderAuth": {
+     "id": "evrxJLAp1n33e4Y3",
+     "name": "Supabase FixPoint"
+    }
+   },
+   "notes": "Может создать клиента, устройство и заказ",
+   "notesInFlow": true
+  },
+  {
+   "id": "fb5f75d4-fdfe-47dc-9273-0c05962ca39a",
+   "name": "Telegram: ответ клиенту",
+   "type": "n8n-nodes-base.telegram",
+   "typeVersion": 1.2,
+   "position": [
+    1320,
+    300
+   ],
+   "credentials": {
+    "telegramApi": {
+     "id": "YFjp6nInJwhjJCM1",
+     "name": "Telegram FixPoint"
+    }
+   },
+   "onError": "continueErrorOutput",
+   "parameters": {
+    "chatId": "={{ $json.chat_id }}",
+    "text": "={{ $json.reply }}",
+    "additionalFields": {
+     "appendAttribution": false
+    }
+   }
+  },
+  {
+   "id": "6664bc69-6d7f-4a9f-9aa3-77d8b022cdb8",
+   "name": "Журнал: ошибка Telegram",
+   "type": "n8n-nodes-base.httpRequest",
+   "typeVersion": 4.2,
+   "position": [
+    1540,
+    380
+   ],
+   "parameters": {
+    "method": "POST",
+    "url": "https://stitctqeftjozfsunjqo.supabase.co/rest/v1/rpc/flow_report",
+    "authentication": "genericCredentialType",
+    "genericAuthType": "httpHeaderAuth",
+    "options": {},
+    "sendBody": true,
+    "contentType": "json",
+    "specifyBody": "json",
+    "jsonBody": "={{ JSON.stringify({p_flow: \"F10\", p_record_id: String($('Взять сообщения F10').item.json.record.chat_id), p_status: \"Ошибка\", p_details: \"Telegram: \" + ($json.error && ($json.error.message || $json.error) || \"ошибка отправки\")}) }}"
+   },
+   "credentials": {
+    "httpHeaderAuth": {
+     "id": "evrxJLAp1n33e4Y3",
+     "name": "Supabase FixPoint"
+    }
+   }
+  }
+ ],
+ "connections": {
+  "Каждые 10 секунд": {
+   "main": [
+    [
+     {
+      "node": "Взять сообщения F10",
+      "type": "main",
+      "index": 0
+     }
+    ]
+   ]
+  },
+  "Взять сообщения F10": {
+   "main": [
+    [
+     {
+      "node": "Переписка + прайс + подсказка",
+      "type": "main",
+      "index": 0
+     }
+    ]
+   ]
+  },
+  "Переписка + прайс + подсказка": {
+   "main": [
+    [
+     {
+      "node": "Нужен ИИ?",
+      "type": "main",
+      "index": 0
+     }
+    ]
+   ]
+  },
+  "Нужен ИИ?": {
+   "main": [
+    [
+     {
+      "node": "Gemini: ответ приёмщика",
+      "type": "main",
+      "index": 0
+     }
+    ],
+    [
+     {
+      "node": "Telegram: ответ клиенту",
+      "type": "main",
+      "index": 0
+     }
+    ]
+   ]
+  },
+  "Gemini: ответ приёмщика": {
+   "main": [
+    [
+     {
+      "node": "Сохранить ответ / создать заявку",
+      "type": "main",
+      "index": 0
+     }
+    ]
+   ]
+  },
+  "Сохранить ответ / создать заявку": {
+   "main": [
+    [
+     {
+      "node": "Telegram: ответ клиенту",
+      "type": "main",
+      "index": 0
+     }
+    ]
+   ]
+  },
+  "Telegram: ответ клиенту": {
+   "main": [
+    [],
+    [
+     {
+      "node": "Журнал: ошибка Telegram",
+      "type": "main",
+      "index": 0
+     }
+    ]
+   ]
+  }
+ },
+ "active": false,
+ "settings": {
+  "executionOrder": "v1",
+  "timezone": "Asia/Tbilisi"
+ },
+ "pinData": {}
+}
