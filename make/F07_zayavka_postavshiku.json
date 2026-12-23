@@ -1,0 +1,215 @@
+{
+ "name": "F07 Мало запчастей → заявка поставщику",
+ "flow": [
+  {
+   "id": 1,
+   "module": "gateway:CustomWebHook",
+   "version": 1,
+   "parameters": {
+    "maxResults": 1
+   },
+   "mapper": {},
+   "metadata": {
+    "designer": {
+     "x": 0,
+     "y": 0,
+     "name": "Событие из базы (мало запчастей)"
+    }
+   }
+  },
+  {
+   "id": 2,
+   "module": "util:SetVariables",
+   "version": 1,
+   "parameters": {},
+   "mapper": {
+    "scope": "roundtrip",
+    "variables": [
+     {
+      "name": "supabase_url",
+      "value": "https://stitctqeftjozfsunjqo.supabase.co"
+     },
+     {
+      "name": "supabase_key",
+      "value": "ВСТАВЬ_СЕКРЕТНЫЙ_КЛЮЧ_SUPABASE"
+     },
+     {
+      "name": "gemini_key",
+      "value": "ВСТАВЬ_КЛЮЧ_GEMINI"
+     },
+     {
+      "name": "gemini_model",
+      "value": "gemini-3.5-flash-lite"
+     }
+    ]
+   },
+   "metadata": {
+    "designer": {
+     "x": 300,
+     "y": 0,
+     "name": "Настройки (ключи)"
+    }
+   }
+  },
+  {
+   "id": 3,
+   "module": "http:ActionSendData",
+   "version": 3,
+   "parameters": {
+    "handleErrors": false,
+    "useNewZLibDeCompress": true
+   },
+   "mapper": {
+    "url": "{{2.supabase_url}}/rest/v1/rpc/po_prepare",
+    "method": "post",
+    "headers": [
+     {
+      "name": "apikey",
+      "value": "{{2.supabase_key}}"
+     }
+    ],
+    "qs": [],
+    "bodyType": "raw",
+    "parseResponse": true,
+    "serializeUrl": false,
+    "shareCookies": false,
+    "ca": "",
+    "rejectUnauthorized": true,
+    "followRedirect": true,
+    "useQuerystring": false,
+    "gzip": true,
+    "useMtls": false,
+    "timeout": "",
+    "followAllRedirects": false,
+    "allowRedirects": true,
+    "contentType": "application/json",
+    "data": "{\"p_part\": \"{{1.record.id}}\"}"
+   },
+   "metadata": {
+    "designer": {
+     "x": 600,
+     "y": 0,
+     "name": "Подготовить заявку (расчёт количества)"
+    }
+   }
+  },
+  {
+   "id": 4,
+   "module": "http:ActionSendData",
+   "version": 3,
+   "parameters": {
+    "handleErrors": false,
+    "useNewZLibDeCompress": true
+   },
+   "mapper": {
+    "url": "https://generativelanguage.googleapis.com/v1beta/models/{{2.gemini_model}}:generateContent",
+    "method": "post",
+    "headers": [
+     {
+      "name": "x-goog-api-key",
+      "value": "{{2.gemini_key}}"
+     }
+    ],
+    "qs": [],
+    "bodyType": "raw",
+    "parseResponse": false,
+    "serializeUrl": false,
+    "shareCookies": false,
+    "ca": "",
+    "rejectUnauthorized": true,
+    "followRedirect": true,
+    "useQuerystring": false,
+    "gzip": true,
+    "useMtls": false,
+    "timeout": "",
+    "followAllRedirects": false,
+    "allowRedirects": true,
+    "contentType": "application/json",
+    "data": "{\n  \"contents\": [{\"parts\": [{\"text\": \"{{3.data.prompt_json}}\"}]}],\n  \"generationConfig\": {\"responseMimeType\": \"application/json\", \"temperature\": 0.2}\n}"
+   },
+   "metadata": {
+    "designer": {
+     "x": 900,
+     "y": 0,
+     "name": "Gemini: письмо поставщику"
+    }
+   },
+   "filter": {
+    "name": "Нужна новая заявка",
+    "conditions": [
+     [
+      {
+       "a": "{{3.data.skip}}",
+       "b": "false",
+       "o": "text:equal"
+      }
+     ]
+    ]
+   }
+  },
+  {
+   "id": 5,
+   "module": "http:ActionSendData",
+   "version": 3,
+   "parameters": {
+    "handleErrors": false,
+    "useNewZLibDeCompress": true
+   },
+   "mapper": {
+    "url": "{{2.supabase_url}}/rest/v1/rpc/po_save_letter",
+    "method": "post",
+    "headers": [
+     {
+      "name": "apikey",
+      "value": "{{2.supabase_key}}"
+     },
+     {
+      "name": "x-po-id",
+      "value": "{{3.data.po_id}}"
+     }
+    ],
+    "qs": [],
+    "bodyType": "raw",
+    "parseResponse": true,
+    "serializeUrl": false,
+    "shareCookies": false,
+    "ca": "",
+    "rejectUnauthorized": true,
+    "followRedirect": true,
+    "useQuerystring": false,
+    "gzip": true,
+    "useMtls": false,
+    "timeout": "",
+    "followAllRedirects": false,
+    "allowRedirects": true,
+    "contentType": "text/plain",
+    "data": "{{toString(4.data)}}"
+   },
+   "metadata": {
+    "designer": {
+     "x": 1200,
+     "y": 0,
+     "name": "Записать заявку и письмо"
+    }
+   }
+  }
+ ],
+ "metadata": {
+  "instant": true,
+  "version": 1,
+  "scenario": {
+   "roundtrips": 1,
+   "maxErrors": 3,
+   "autoCommit": true,
+   "autoCommitTriggerLast": true,
+   "sequential": false,
+   "confidential": false,
+   "dataloss": false,
+   "dlq": false,
+   "freshVariables": false
+  },
+  "designer": {
+   "orphans": []
+  }
+ }
+}
