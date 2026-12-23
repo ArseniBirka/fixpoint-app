@@ -1,0 +1,248 @@
+{
+ "id": "FxpF07Zayavka001",
+ "name": "F07 Мало запчастей → заявка поставщику",
+ "nodes": [
+  {
+   "id": "d2c6b58b-3f64-4f97-a354-b13229c9f2ff",
+   "name": "Каждые 60 секунд",
+   "type": "n8n-nodes-base.scheduleTrigger",
+   "typeVersion": 1.2,
+   "position": [
+    0,
+    300
+   ],
+   "parameters": {
+    "rule": {
+     "interval": [
+      {
+       "field": "seconds",
+       "secondsInterval": 60
+      }
+     ]
+    }
+   }
+  },
+  {
+   "id": "4dfec4e9-4db2-43d7-90cf-9dfb117a78e5",
+   "name": "Взять события F07",
+   "type": "n8n-nodes-base.httpRequest",
+   "typeVersion": 4.2,
+   "position": [
+    220,
+    300
+   ],
+   "parameters": {
+    "method": "POST",
+    "url": "https://stitctqeftjozfsunjqo.supabase.co/rest/v1/rpc/flow_take",
+    "authentication": "genericCredentialType",
+    "genericAuthType": "httpHeaderAuth",
+    "options": {},
+    "sendBody": true,
+    "contentType": "json",
+    "specifyBody": "json",
+    "jsonBody": "{\"p_flow\": \"F07\", \"p_limit\": 5}"
+   },
+   "credentials": {
+    "httpHeaderAuth": {
+     "id": "evrxJLAp1n33e4Y3",
+     "name": "Supabase FixPoint"
+    }
+   },
+   "notes": "Очередь событий из базы (flow_queue)",
+   "notesInFlow": true
+  },
+  {
+   "id": "a7e08473-a54b-493f-94c7-0e743dda4692",
+   "name": "Подготовить заявку (расчёт количества)",
+   "type": "n8n-nodes-base.httpRequest",
+   "typeVersion": 4.2,
+   "position": [
+    440,
+    300
+   ],
+   "parameters": {
+    "method": "POST",
+    "url": "https://stitctqeftjozfsunjqo.supabase.co/rest/v1/rpc/po_prepare",
+    "authentication": "genericCredentialType",
+    "genericAuthType": "httpHeaderAuth",
+    "options": {},
+    "sendBody": true,
+    "contentType": "json",
+    "specifyBody": "json",
+    "jsonBody": "={\"p_part\": \"{{ $json.record.id }}\"}"
+   },
+   "credentials": {
+    "httpHeaderAuth": {
+     "id": "evrxJLAp1n33e4Y3",
+     "name": "Supabase FixPoint"
+    }
+   }
+  },
+  {
+   "id": "e8bfff3b-97ab-4227-8f31-5b1caf020c9a",
+   "name": "Нужна новая заявка?",
+   "type": "n8n-nodes-base.if",
+   "typeVersion": 2,
+   "position": [
+    660,
+    300
+   ],
+   "parameters": {
+    "conditions": {
+     "options": {
+      "caseSensitive": true,
+      "leftValue": "",
+      "typeValidation": "loose"
+     },
+     "conditions": [
+      {
+       "id": "5b0e794f-a006-4794-bae8-1b1adda3230a",
+       "leftValue": "={{ $json.skip }}",
+       "rightValue": "",
+       "operator": {
+        "type": "boolean",
+        "operation": "false",
+        "singleValue": true
+       }
+      }
+     ],
+     "combinator": "and"
+    },
+    "options": {}
+   }
+  },
+  {
+   "id": "f984ee01-8798-489c-bc91-f364465d4b76",
+   "name": "Gemini: письмо поставщику",
+   "type": "n8n-nodes-base.httpRequest",
+   "typeVersion": 4.2,
+   "position": [
+    880,
+    300
+   ],
+   "parameters": {
+    "method": "POST",
+    "url": "https://generativelanguage.googleapis.com/v1beta/models/gemini-3.5-flash-lite:generateContent",
+    "authentication": "genericCredentialType",
+    "genericAuthType": "httpHeaderAuth",
+    "options": {
+     "response": {
+      "response": {
+       "neverError": true
+      }
+     },
+     "timeout": 60000
+    },
+    "sendBody": true,
+    "contentType": "json",
+    "specifyBody": "json",
+    "jsonBody": "={\n  \"contents\": [{\"parts\": [{\"text\": \"{{ $json.prompt_json }}\"}]}],\n  \"generationConfig\": {\"responseMimeType\": \"application/json\", \"temperature\": 0.2}\n}"
+   },
+   "credentials": {
+    "httpHeaderAuth": {
+     "id": "SV7M0SzDde9vy3yd",
+     "name": "Gemini FixPoint"
+    }
+   }
+  },
+  {
+   "id": "4a0a9f78-c460-4cee-9336-eebbc637fa5e",
+   "name": "Записать заявку и письмо",
+   "type": "n8n-nodes-base.httpRequest",
+   "typeVersion": 4.2,
+   "position": [
+    1100,
+    300
+   ],
+   "parameters": {
+    "method": "POST",
+    "url": "https://stitctqeftjozfsunjqo.supabase.co/rest/v1/rpc/po_save_letter",
+    "authentication": "genericCredentialType",
+    "genericAuthType": "httpHeaderAuth",
+    "options": {},
+    "sendHeaders": true,
+    "headerParameters": {
+     "parameters": [
+      {
+       "name": "x-po-id",
+       "value": "={{ $('Подготовить заявку (расчёт количества)').item.json.po_id }}"
+      }
+     ]
+    },
+    "sendBody": true,
+    "contentType": "raw",
+    "rawContentType": "application/json",
+    "body": "={{ JSON.stringify($json) }}"
+   },
+   "credentials": {
+    "httpHeaderAuth": {
+     "id": "evrxJLAp1n33e4Y3",
+     "name": "Supabase FixPoint"
+    }
+   }
+  }
+ ],
+ "connections": {
+  "Каждые 60 секунд": {
+   "main": [
+    [
+     {
+      "node": "Взять события F07",
+      "type": "main",
+      "index": 0
+     }
+    ]
+   ]
+  },
+  "Взять события F07": {
+   "main": [
+    [
+     {
+      "node": "Подготовить заявку (расчёт количества)",
+      "type": "main",
+      "index": 0
+     }
+    ]
+   ]
+  },
+  "Подготовить заявку (расчёт количества)": {
+   "main": [
+    [
+     {
+      "node": "Нужна новая заявка?",
+      "type": "main",
+      "index": 0
+     }
+    ]
+   ]
+  },
+  "Нужна новая заявка?": {
+   "main": [
+    [
+     {
+      "node": "Gemini: письмо поставщику",
+      "type": "main",
+      "index": 0
+     }
+    ]
+   ]
+  },
+  "Gemini: письмо поставщику": {
+   "main": [
+    [
+     {
+      "node": "Записать заявку и письмо",
+      "type": "main",
+      "index": 0
+     }
+    ]
+   ]
+  }
+ },
+ "active": false,
+ "settings": {
+  "executionOrder": "v1",
+  "timezone": "Asia/Tbilisi"
+ },
+ "pinData": {}
+}
