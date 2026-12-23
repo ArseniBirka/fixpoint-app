@@ -3,7 +3,7 @@
  "name": "F10 Telegram-бот ИИ-приёмщик",
  "nodes": [
   {
-   "id": "0946f01a-5f5d-4e87-ab7f-36bc694fd796",
+   "id": "e197d040-c55f-415c-b0d8-5a2ada4119a4",
    "name": "Каждые 10 секунд",
    "type": "n8n-nodes-base.scheduleTrigger",
    "typeVersion": 1.2,
@@ -23,7 +23,7 @@
    }
   },
   {
-   "id": "f060f2ed-5d80-493d-9405-f68bc05e6807",
+   "id": "193ee7ab-4c91-4b31-a7aa-84ab51bca68f",
    "name": "Взять сообщения F10",
    "type": "n8n-nodes-base.httpRequest",
    "typeVersion": 4.2,
@@ -52,7 +52,7 @@
    "notesInFlow": true
   },
   {
-   "id": "110916d9-af88-4878-828e-5d911360ff83",
+   "id": "a2bec2a1-6077-4a26-8145-eadedc77d29b",
    "name": "Переписка + прайс + подсказка",
    "type": "n8n-nodes-base.httpRequest",
    "typeVersion": 4.2,
@@ -79,7 +79,7 @@
    }
   },
   {
-   "id": "e4869207-68f7-47d3-91d3-0e825c895c17",
+   "id": "52089e73-8b67-4f82-9ecb-61327e4b024f",
    "name": "Нужен ИИ?",
    "type": "n8n-nodes-base.if",
    "typeVersion": 2,
@@ -96,7 +96,7 @@
      },
      "conditions": [
       {
-       "id": "c88358dc-f344-4acf-9c2f-360a8f166ba0",
+       "id": "579df7f1-3fd1-4e4f-a67f-86a92cb6619e",
        "leftValue": "={{ $json.reply }}",
        "rightValue": "",
        "operator": {
@@ -112,7 +112,7 @@
    }
   },
   {
-   "id": "f638ddc9-61ee-4f11-b9c8-73e2695e1cfb",
+   "id": "68041af6-a272-4bda-9b9a-2847d3255fbb",
    "name": "Gemini: ответ приёмщика",
    "type": "n8n-nodes-base.httpRequest",
    "typeVersion": 4.2,
@@ -145,7 +145,7 @@
    "onError": "continueRegularOutput"
   },
   {
-   "id": "eea5ed91-157c-489e-93a1-82c2eeeb8fbd",
+   "id": "64526b5a-b6af-4b3b-a1af-95bb40236ea9",
    "name": "Сохранить ответ / создать заявку",
    "type": "n8n-nodes-base.httpRequest",
    "typeVersion": 4.2,
@@ -183,7 +183,7 @@
    "notesInFlow": true
   },
   {
-   "id": "36288126-9c06-4f13-bd33-cf259ae57316",
+   "id": "65cda8b8-0045-4564-a423-bef9800da2a9",
    "name": "Какие кнопки показать?",
    "type": "n8n-nodes-base.switch",
    "typeVersion": 3.2,
@@ -205,7 +205,7 @@
         },
         "conditions": [
          {
-          "id": "04a9370b-3142-4dc1-ae2b-273874ed3850",
+          "id": "db1dc02b-44b7-4a41-ade2-f06b7f9cd4a1",
           "leftValue": "={{ $json.keyboard }}",
           "rightValue": "phone",
           "operator": {
@@ -229,7 +229,7 @@
         },
         "conditions": [
          {
-          "id": "8347d419-7511-4786-bd50-8fa0c0d25564",
+          "id": "8b3e51e4-f5e4-4797-947d-374f4bbd076d",
           "leftValue": "={{ $json.keyboard }}",
           "rightValue": "device",
           "operator": {
@@ -253,7 +253,7 @@
         },
         "conditions": [
          {
-          "id": "e3ffba94-6a90-4116-b617-34746dafd653",
+          "id": "09e6a198-9db2-43b1-abf5-0331a3ce6835",
           "leftValue": "={{ $json.keyboard }}",
           "rightValue": "delivery_in",
           "operator": {
@@ -277,7 +277,7 @@
         },
         "conditions": [
          {
-          "id": "0a5dfc99-fabf-4e80-ba08-fed5b4641f24",
+          "id": "c3dd06b5-e542-42c5-b40d-a7c21cb7864f",
           "leftValue": "={{ $json.keyboard }}",
           "rightValue": "confirm",
           "operator": {
@@ -301,7 +301,7 @@
         },
         "conditions": [
          {
-          "id": "a346dfe5-ee74-45bd-bca1-2374cefd0eec",
+          "id": "efa6bc4c-d167-4d52-a356-5bb78dbe04c1",
           "leftValue": "={{ $json.keyboard }}",
           "rightValue": "delivery_out",
           "operator": {
@@ -314,6 +314,54 @@
        },
        "renameOutput": true,
        "outputKey": "delivery_out"
+      },
+      {
+       "conditions": {
+        "options": {
+         "caseSensitive": true,
+         "leftValue": "",
+         "typeValidation": "loose",
+         "version": 2
+        },
+        "conditions": [
+         {
+          "id": "ab9f1ecb-e71f-45ca-9b79-18b2c0aacddf",
+          "leftValue": "={{ $json.keyboard }}",
+          "rightValue": "staff_menu",
+          "operator": {
+           "type": "string",
+           "operation": "equals"
+          }
+         }
+        ],
+        "combinator": "and"
+       },
+       "renameOutput": true,
+       "outputKey": "staff_menu"
+      },
+      {
+       "conditions": {
+        "options": {
+         "caseSensitive": true,
+         "leftValue": "",
+         "typeValidation": "loose",
+         "version": 2
+        },
+        "conditions": [
+         {
+          "id": "ff7b9c1c-d0e9-4bc8-a7f9-9a661e94d5f6",
+          "leftValue": "={{ $json.keyboard }}",
+          "rightValue": "discount",
+          "operator": {
+           "type": "string",
+           "operation": "equals"
+          }
+         }
+        ],
+        "combinator": "and"
+       },
+       "renameOutput": true,
+       "outputKey": "discount"
       }
      ]
     },
@@ -324,13 +372,13 @@
    }
   },
   {
-   "id": "f2d5d303-b52d-4669-a394-b4eb38cf1e77",
+   "id": "b82c7392-4c33-44fa-af40-d20a17dd2937",
    "name": "Кнопка «Отправить номер»",
    "type": "n8n-nodes-base.telegram",
    "typeVersion": 1.2,
    "position": [
     1560,
-    60
+    0
    ],
    "credentials": {
     "telegramApi": {
@@ -369,13 +417,13 @@
    }
   },
   {
-   "id": "9b4f6d6e-066f-40d5-90d8-c1fa690bc81c",
+   "id": "b37c0956-4821-4a6e-a0f9-2a595c65ea20",
    "name": "Кнопки: тип устройства",
    "type": "n8n-nodes-base.telegram",
    "typeVersion": 1.2,
    "position": [
     1560,
-    180
+    110
    ],
    "credentials": {
     "telegramApi": {
@@ -420,13 +468,13 @@
    }
   },
   {
-   "id": "ab6136fb-28c7-41f6-bf25-7fda35a104a3",
+   "id": "7d20489b-e275-4de4-994f-e9230045dec2",
    "name": "Кнопки: привезу сам / курьер",
    "type": "n8n-nodes-base.telegram",
    "typeVersion": 1.2,
    "position": [
     1560,
-    300
+    220
    ],
    "credentials": {
     "telegramApi": {
@@ -473,13 +521,13 @@
    }
   },
   {
-   "id": "22ef1ddc-1c84-47e7-afb2-6cd9d3a0c6b6",
+   "id": "ecaa3051-1035-42f6-96fc-80a688cbcb93",
    "name": "Кнопки: оформить / исправить",
    "type": "n8n-nodes-base.telegram",
    "typeVersion": 1.2,
    "position": [
     1560,
-    420
+    330
    ],
    "credentials": {
     "telegramApi": {
@@ -520,13 +568,13 @@
    }
   },
   {
-   "id": "958d2082-9e61-4878-9940-b1b7605f46bc",
+   "id": "886f15ab-cf6e-433c-b0c7-41f053dfd7e9",
    "name": "Кнопки: заберу сам / доставка",
    "type": "n8n-nodes-base.telegram",
    "typeVersion": 1.2,
    "position": [
     1560,
-    540
+    440
    ],
    "credentials": {
     "telegramApi": {
@@ -573,13 +621,141 @@
    }
   },
   {
-   "id": "82278f86-80e2-464f-85ae-4455ecaed47e",
-   "name": "Ответ без кнопок",
+   "id": "a194a6b3-cd0d-48fc-a5ed-c1e9d7765e78",
+   "name": "Меню сотрудника",
+   "type": "n8n-nodes-base.telegram",
+   "typeVersion": 1.2,
+   "position": [
+    1560,
+    550
+   ],
+   "credentials": {
+    "telegramApi": {
+     "id": "YFjp6nInJwhjJCM1",
+     "name": "Telegram FixPoint"
+    }
+   },
+   "onError": "continueErrorOutput",
+   "parameters": {
+    "chatId": "={{ $json.chat_id }}",
+    "text": "={{ $json.reply }}",
+    "additionalFields": {
+     "appendAttribution": false
+    },
+    "replyMarkup": "replyKeyboard",
+    "replyKeyboard": {
+     "rows": [
+      {
+       "row": {
+        "buttons": [
+         {
+          "text": "📋 Заказы сегодня",
+          "additionalFields": {}
+         },
+         {
+          "text": "💸 Скидки на согласовании",
+          "additionalFields": {}
+         }
+        ]
+       }
+      },
+      {
+       "row": {
+        "buttons": [
+         {
+          "text": "📦 Склад",
+          "additionalFields": {}
+         },
+         {
+          "text": "📊 Отчёт за день",
+          "additionalFields": {}
+         }
+        ]
+       }
+      },
+      {
+       "row": {
+        "buttons": [
+         {
+          "text": "👤 Режим клиента",
+          "additionalFields": {}
+         }
+        ]
+       }
+      }
+     ]
+    },
+    "replyKeyboardOptions": {
+     "resize_keyboard": true,
+     "one_time_keyboard": false
+    }
+   }
+  },
+  {
+   "id": "b5ba7c26-9dd8-4486-87ed-4bf0ecca6cda",
+   "name": "Кнопки директора: скидка",
    "type": "n8n-nodes-base.telegram",
    "typeVersion": 1.2,
    "position": [
     1560,
     660
+   ],
+   "credentials": {
+    "telegramApi": {
+     "id": "YFjp6nInJwhjJCM1",
+     "name": "Telegram FixPoint"
+    }
+   },
+   "onError": "continueErrorOutput",
+   "parameters": {
+    "chatId": "={{ $json.chat_id }}",
+    "text": "={{ $json.reply }}",
+    "additionalFields": {
+     "appendAttribution": false
+    },
+    "replyMarkup": "replyKeyboard",
+    "replyKeyboard": {
+     "rows": [
+      {
+       "row": {
+        "buttons": [
+         {
+          "text": "={{ \"✅ Одобрить \" + $json.kb_order }}",
+          "additionalFields": {}
+         },
+         {
+          "text": "={{ \"✖ Отклонить \" + $json.kb_order }}",
+          "additionalFields": {}
+         }
+        ]
+       }
+      },
+      {
+       "row": {
+        "buttons": [
+         {
+          "text": "⬅️ Меню",
+          "additionalFields": {}
+         }
+        ]
+       }
+      }
+     ]
+    },
+    "replyKeyboardOptions": {
+     "resize_keyboard": true,
+     "one_time_keyboard": true
+    }
+   }
+  },
+  {
+   "id": "c681a07f-73c1-4513-9a08-0988494f042c",
+   "name": "Ответ без кнопок",
+   "type": "n8n-nodes-base.telegram",
+   "typeVersion": 1.2,
+   "position": [
+    1560,
+    900
    ],
    "credentials": {
     "telegramApi": {
@@ -601,7 +777,7 @@
    }
   },
   {
-   "id": "c155b7c2-9f11-434a-ac72-d75b1d25770f",
+   "id": "eae27012-92f0-4d13-a4a7-06940f31b138",
    "name": "Журнал: ошибка Telegram",
    "type": "n8n-nodes-base.httpRequest",
    "typeVersion": 4.2,
@@ -741,6 +917,20 @@
     ],
     [
      {
+      "node": "Меню сотрудника",
+      "type": "main",
+      "index": 0
+     }
+    ],
+    [
+     {
+      "node": "Кнопки директора: скидка",
+      "type": "main",
+      "index": 0
+     }
+    ],
+    [
+     {
       "node": "Ответ без кнопок",
       "type": "main",
       "index": 0
@@ -797,6 +987,30 @@
    ]
   },
   "Кнопки: заберу сам / доставка": {
+   "main": [
+    [],
+    [
+     {
+      "node": "Журнал: ошибка Telegram",
+      "type": "main",
+      "index": 0
+     }
+    ]
+   ]
+  },
+  "Меню сотрудника": {
+   "main": [
+    [],
+    [
+     {
+      "node": "Журнал: ошибка Telegram",
+      "type": "main",
+      "index": 0
+     }
+    ]
+   ]
+  },
+  "Кнопки директора: скидка": {
    "main": [
     [],
     [
