@@ -1,0 +1,310 @@
+{
+ "id": "FxpF08Vyezd00001",
+ "name": "F08 Новый выезд → маршрут курьеру",
+ "nodes": [
+  {
+   "id": "11ce7dc0-29fd-4292-aa89-2a630aa03ba8",
+   "name": "Каждые 30 секунд",
+   "type": "n8n-nodes-base.scheduleTrigger",
+   "typeVersion": 1.2,
+   "position": [
+    0,
+    300
+   ],
+   "parameters": {
+    "rule": {
+     "interval": [
+      {
+       "field": "seconds",
+       "secondsInterval": 30
+      }
+     ]
+    }
+   }
+  },
+  {
+   "id": "f7c4d1db-491c-4020-be4c-a3428898f698",
+   "name": "Взять события F08",
+   "type": "n8n-nodes-base.httpRequest",
+   "typeVersion": 4.2,
+   "position": [
+    220,
+    300
+   ],
+   "parameters": {
+    "method": "POST",
+    "url": "https://stitctqeftjozfsunjqo.supabase.co/rest/v1/rpc/flow_take",
+    "authentication": "genericCredentialType",
+    "genericAuthType": "httpHeaderAuth",
+    "options": {},
+    "sendBody": true,
+    "contentType": "json",
+    "specifyBody": "json",
+    "jsonBody": "{\"p_flow\": \"F08\", \"p_limit\": 5}"
+   },
+   "credentials": {
+    "httpHeaderAuth": {
+     "id": "evrxJLAp1n33e4Y3",
+     "name": "Supabase FixPoint"
+    }
+   },
+   "notes": "Очередь событий из базы (flow_queue)",
+   "notesInFlow": true
+  },
+  {
+   "id": "814763e4-a26c-4c86-af5c-a2078c9ebfa2",
+   "name": "Назначить курьера и собрать маршрут",
+   "type": "n8n-nodes-base.httpRequest",
+   "typeVersion": 4.2,
+   "position": [
+    440,
+    300
+   ],
+   "parameters": {
+    "method": "POST",
+    "url": "https://stitctqeftjozfsunjqo.supabase.co/rest/v1/rpc/visit_notice",
+    "authentication": "genericCredentialType",
+    "genericAuthType": "httpHeaderAuth",
+    "options": {},
+    "sendBody": true,
+    "contentType": "json",
+    "specifyBody": "json",
+    "jsonBody": "={\"p_id\": \"{{ $json.record.id }}\"}"
+   },
+   "credentials": {
+    "httpHeaderAuth": {
+     "id": "evrxJLAp1n33e4Y3",
+     "name": "Supabase FixPoint"
+    }
+   },
+   "notes": "Свободный курьер + ссылка на карту",
+   "notesInFlow": true
+  },
+  {
+   "id": "44f71e88-71af-418a-8d9d-282c4e94163b",
+   "name": "Нужно отправить?",
+   "type": "n8n-nodes-base.if",
+   "typeVersion": 2,
+   "position": [
+    660,
+    300
+   ],
+   "parameters": {
+    "conditions": {
+     "options": {
+      "caseSensitive": true,
+      "leftValue": "",
+      "typeValidation": "loose"
+     },
+     "conditions": [
+      {
+       "id": "ac63c4d9-8026-4319-ab2e-d54db5e8b407",
+       "leftValue": "={{ $json.send }}",
+       "rightValue": "",
+       "operator": {
+        "type": "boolean",
+        "operation": "true",
+        "singleValue": true
+       }
+      }
+     ],
+     "combinator": "and"
+    },
+    "options": {}
+   }
+  },
+  {
+   "id": "839fbd14-d2b4-4cf2-86ed-b21a03b9ed39",
+   "name": "Есть чат курьера?",
+   "type": "n8n-nodes-base.if",
+   "typeVersion": 2,
+   "position": [
+    880,
+    220
+   ],
+   "parameters": {
+    "conditions": {
+     "options": {
+      "caseSensitive": true,
+      "leftValue": "",
+      "typeValidation": "loose"
+     },
+     "conditions": [
+      {
+       "id": "7029d836-a37b-4217-8ea0-362128b5be0e",
+       "leftValue": "={{ $json.chat_id }}",
+       "rightValue": "",
+       "operator": {
+        "type": "string",
+        "operation": "notEmpty",
+        "singleValue": true
+       }
+      }
+     ],
+     "combinator": "and"
+    },
+    "options": {}
+   }
+  },
+  {
+   "id": "6f0985da-4da6-439f-9d61-25f4d1de8412",
+   "name": "Telegram: маршрут курьеру",
+   "type": "n8n-nodes-base.telegram",
+   "typeVersion": 1.2,
+   "position": [
+    1100,
+    220
+   ],
+   "credentials": {
+    "telegramApi": {
+     "id": "YFjp6nInJwhjJCM1",
+     "name": "Telegram FixPoint"
+    }
+   },
+   "onError": "continueErrorOutput",
+   "parameters": {
+    "chatId": "={{ $json.chat_id }}",
+    "text": "={{ $json.text }}",
+    "additionalFields": {
+     "appendAttribution": false,
+     "disable_web_page_preview": true
+    }
+   }
+  },
+  {
+   "id": "57142296-650e-4756-af28-04b39dc0189a",
+   "name": "Журнал: курьер уведомлён",
+   "type": "n8n-nodes-base.httpRequest",
+   "typeVersion": 4.2,
+   "position": [
+    1320,
+    140
+   ],
+   "parameters": {
+    "method": "POST",
+    "url": "https://stitctqeftjozfsunjqo.supabase.co/rest/v1/rpc/flow_report",
+    "authentication": "genericCredentialType",
+    "genericAuthType": "httpHeaderAuth",
+    "options": {},
+    "sendBody": true,
+    "contentType": "json",
+    "specifyBody": "json",
+    "jsonBody": "={{ JSON.stringify({p_flow: \"F08\", p_record_id: $('Взять события F08').item.json.record.id, p_status: \"Успех\", p_details: \"Курьер \" + $('Назначить курьера и собрать маршрут').item.json.courier + \" получил маршрут в Telegram\"}) }}"
+   },
+   "credentials": {
+    "httpHeaderAuth": {
+     "id": "evrxJLAp1n33e4Y3",
+     "name": "Supabase FixPoint"
+    }
+   }
+  },
+  {
+   "id": "ca7f9f0d-bb83-4448-a212-4cca711c91db",
+   "name": "Журнал: ошибка Telegram",
+   "type": "n8n-nodes-base.httpRequest",
+   "typeVersion": 4.2,
+   "position": [
+    1320,
+    300
+   ],
+   "parameters": {
+    "method": "POST",
+    "url": "https://stitctqeftjozfsunjqo.supabase.co/rest/v1/rpc/flow_report",
+    "authentication": "genericCredentialType",
+    "genericAuthType": "httpHeaderAuth",
+    "options": {},
+    "sendBody": true,
+    "contentType": "json",
+    "specifyBody": "json",
+    "jsonBody": "={{ JSON.stringify({p_flow: \"F08\", p_record_id: $('Взять события F08').item.json.record.id, p_status: \"Ошибка\", p_details: \"Telegram: \" + ($json.error && ($json.error.message || $json.error) || \"ошибка отправки\")}) }}"
+   },
+   "credentials": {
+    "httpHeaderAuth": {
+     "id": "evrxJLAp1n33e4Y3",
+     "name": "Supabase FixPoint"
+    }
+   }
+  }
+ ],
+ "connections": {
+  "Каждые 30 секунд": {
+   "main": [
+    [
+     {
+      "node": "Взять события F08",
+      "type": "main",
+      "index": 0
+     }
+    ]
+   ]
+  },
+  "Взять события F08": {
+   "main": [
+    [
+     {
+      "node": "Назначить курьера и собрать маршрут",
+      "type": "main",
+      "index": 0
+     }
+    ]
+   ]
+  },
+  "Назначить курьера и собрать маршрут": {
+   "main": [
+    [
+     {
+      "node": "Нужно отправить?",
+      "type": "main",
+      "index": 0
+     }
+    ]
+   ]
+  },
+  "Нужно отправить?": {
+   "main": [
+    [
+     {
+      "node": "Есть чат курьера?",
+      "type": "main",
+      "index": 0
+     }
+    ]
+   ]
+  },
+  "Есть чат курьера?": {
+   "main": [
+    [
+     {
+      "node": "Telegram: маршрут курьеру",
+      "type": "main",
+      "index": 0
+     }
+    ]
+   ]
+  },
+  "Telegram: маршрут курьеру": {
+   "main": [
+    [
+     {
+      "node": "Журнал: курьер уведомлён",
+      "type": "main",
+      "index": 0
+     }
+    ],
+    [
+     {
+      "node": "Журнал: ошибка Telegram",
+      "type": "main",
+      "index": 0
+     }
+    ]
+   ]
+  }
+ },
+ "active": false,
+ "settings": {
+  "executionOrder": "v1",
+  "timezone": "Asia/Tbilisi"
+ },
+ "pinData": {}
+}
