@@ -1,9 +1,9 @@
 {
  "id": "FxpF04Gotov00001",
- "name": "F04 Заказ готов → сообщение клиенту от ИИ",
+ "name": "F04 Смена статуса → сообщение клиенту (ИИ для «Готов»)",
  "nodes": [
   {
-   "id": "aff1e565-9420-4eb5-a1f2-e520e2c13ca9",
+   "id": "3ba24b9f-d01c-4abc-b09a-65c7166444b7",
    "name": "Каждые 60 секунд",
    "type": "n8n-nodes-base.scheduleTrigger",
    "typeVersion": 1.2,
@@ -23,7 +23,7 @@
    }
   },
   {
-   "id": "758ea66e-43b4-4eba-ad16-dfb5c23ce117",
+   "id": "1f46b586-69e4-4da4-a8a9-571eb4982889",
    "name": "Взять события F04",
    "type": "n8n-nodes-base.httpRequest",
    "typeVersion": 4.2,
@@ -52,13 +52,45 @@
    "notesInFlow": true
   },
   {
-   "id": "09f08266-c3a6-4b89-b360-392964a0c284",
+   "id": "9f6075da-a89c-41c5-ada9-b256a93d6727",
+   "name": "Статус «Готов»?",
+   "type": "n8n-nodes-base.if",
+   "typeVersion": 2,
+   "position": [
+    440,
+    300
+   ],
+   "parameters": {
+    "conditions": {
+     "options": {
+      "caseSensitive": true,
+      "leftValue": "",
+      "typeValidation": "loose"
+     },
+     "conditions": [
+      {
+       "id": "8e13d7bc-be67-484b-83ad-1842658d370c",
+       "leftValue": "={{ $json.record.status }}",
+       "rightValue": "Готов",
+       "operator": {
+        "type": "string",
+        "operation": "equals"
+       }
+      }
+     ],
+     "combinator": "and"
+    },
+    "options": {}
+   }
+  },
+  {
+   "id": "c8b783f5-aa37-4abb-9fd5-2c7d3326ef4b",
    "name": "Факты заказа + подсказка",
    "type": "n8n-nodes-base.httpRequest",
    "typeVersion": 4.2,
    "position": [
-    440,
-    300
+    660,
+    200
    ],
    "parameters": {
     "method": "POST",
@@ -79,13 +111,13 @@
    }
   },
   {
-   "id": "ccbf07c1-7797-4b0b-95ea-4f53b4d18a2e",
+   "id": "9a788cea-b327-4416-8520-da7e59126ca8",
    "name": "Gemini: сообщение клиенту",
    "type": "n8n-nodes-base.httpRequest",
    "typeVersion": 4.2,
    "position": [
-    660,
-    300
+    880,
+    200
    ],
    "parameters": {
     "method": "POST",
@@ -112,13 +144,13 @@
    "onError": "continueRegularOutput"
   },
   {
-   "id": "be0d360b-1401-4f44-ae68-d6e32eb08348",
+   "id": "d4819d64-afc1-4d78-8dd8-9127a933941b",
    "name": "Сохранить и показать клиенту",
    "type": "n8n-nodes-base.httpRequest",
    "typeVersion": 4.2,
    "position": [
-    880,
-    300
+    1100,
+    200
    ],
    "parameters": {
     "method": "POST",
@@ -148,13 +180,13 @@
    }
   },
   {
-   "id": "f32095dc-9bc7-4eff-afbb-b92b7defa1d0",
+   "id": "dad5ce59-55a7-4b3d-b1c0-f006036e8a32",
    "name": "Заказ из Telegram?",
    "type": "n8n-nodes-base.if",
    "typeVersion": 2,
    "position": [
-    1100,
-    300
+    1320,
+    200
    ],
    "parameters": {
     "conditions": {
@@ -165,7 +197,7 @@
      },
      "conditions": [
       {
-       "id": "374a504d-17d2-4366-b703-1e1c6e63c5b2",
+       "id": "165f813d-871a-4ba9-bf44-a24cfe2d4875",
        "leftValue": "={{ $json.tg_text }}",
        "rightValue": "",
        "operator": {
@@ -181,13 +213,13 @@
    }
   },
   {
-   "id": "6bf183dc-f87c-4300-99ab-db208fec8216",
+   "id": "43fb03a8-cca5-43b6-ba76-a312c30e6561",
    "name": "Telegram: клиенту — заберёте или курьер?",
    "type": "n8n-nodes-base.telegram",
    "typeVersion": 1.2,
    "position": [
-    1320,
-    220
+    1540,
+    180
    ],
    "credentials": {
     "telegramApi": {
@@ -232,6 +264,92 @@
      "appendAttribution": false
     }
    }
+  },
+  {
+   "id": "ff0a663f-9c4e-43d6-b42a-f1ac65706e73",
+   "name": "Текст о новом статусе",
+   "type": "n8n-nodes-base.httpRequest",
+   "typeVersion": 4.2,
+   "position": [
+    660,
+    460
+   ],
+   "parameters": {
+    "method": "POST",
+    "url": "https://stitctqeftjozfsunjqo.supabase.co/rest/v1/rpc/status_notice",
+    "authentication": "genericCredentialType",
+    "genericAuthType": "httpHeaderAuth",
+    "options": {},
+    "sendBody": true,
+    "contentType": "json",
+    "specifyBody": "json",
+    "jsonBody": "={\"p_id\": \"{{ $json.record.id }}\"}"
+   },
+   "credentials": {
+    "httpHeaderAuth": {
+     "id": "evrxJLAp1n33e4Y3",
+     "name": "Supabase FixPoint"
+    }
+   },
+   "notes": "Диагностика / Ремонт / Выдан",
+   "notesInFlow": true
+  },
+  {
+   "id": "2fcfb875-4752-4ab8-8b9b-428774cd9d43",
+   "name": "Telegram клиента подключён?",
+   "type": "n8n-nodes-base.if",
+   "typeVersion": 2,
+   "position": [
+    880,
+    460
+   ],
+   "parameters": {
+    "conditions": {
+     "options": {
+      "caseSensitive": true,
+      "leftValue": "",
+      "typeValidation": "loose"
+     },
+     "conditions": [
+      {
+       "id": "ce8410be-6278-46a2-8fd2-d1e4fe74f188",
+       "leftValue": "={{ $json.chat_id }}",
+       "rightValue": "",
+       "operator": {
+        "type": "string",
+        "operation": "notEmpty",
+        "singleValue": true
+       }
+      }
+     ],
+     "combinator": "and"
+    },
+    "options": {}
+   }
+  },
+  {
+   "id": "473b2fb8-01ef-47b1-9ffb-851a23fb9451",
+   "name": "Telegram: статус клиенту",
+   "type": "n8n-nodes-base.telegram",
+   "typeVersion": 1.2,
+   "position": [
+    1100,
+    440
+   ],
+   "credentials": {
+    "telegramApi": {
+     "id": "YFjp6nInJwhjJCM1",
+     "name": "Telegram FixPoint"
+    }
+   },
+   "onError": "continueRegularOutput",
+   "parameters": {
+    "chatId": "={{ String($json.chat_id) }}",
+    "text": "={{ $json.text }}",
+    "additionalFields": {
+     "appendAttribution": false
+    }
+   }
   }
  ],
  "connections": {
@@ -250,7 +368,25 @@
    "main": [
     [
      {
+      "node": "Статус «Готов»?",
+      "type": "main",
+      "index": 0
+     }
+    ]
+   ]
+  },
+  "Статус «Готов»?": {
+   "main": [
+    [
+     {
       "node": "Факты заказа + подсказка",
+      "type": "main",
+      "index": 0
+     }
+    ],
+    [
+     {
+      "node": "Текст о новом статусе",
       "type": "main",
       "index": 0
      }
@@ -295,6 +431,28 @@
     [
      {
       "node": "Telegram: клиенту — заберёте или курьер?",
+      "type": "main",
+      "index": 0
+     }
+    ]
+   ]
+  },
+  "Текст о новом статусе": {
+   "main": [
+    [
+     {
+      "node": "Telegram клиента подключён?",
+      "type": "main",
+      "index": 0
+     }
+    ]
+   ]
+  },
+  "Telegram клиента подключён?": {
+   "main": [
+    [
+     {
+      "node": "Telegram: статус клиенту",
       "type": "main",
       "index": 0
      }
