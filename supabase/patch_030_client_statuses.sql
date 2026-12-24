@@ -129,7 +129,8 @@ begin
   values ('F04', 'Успех', o.id, 'Клиенту отправлен статус «' || o.status || '»');
   return jsonb_build_object('chat_id', o.tg_chat_id::text, 'text', v_text);
 end $$;
-revoke all on function status_notice(text) from public, anon;
+revoke all on function status_notice(text) from public, anon, authenticated;
+grant execute on function status_notice(text) to service_role;
 
 -- F04 теперь на любую смену статуса (кроме возврата в «Принят»)
 create or replace function trg_orders_flows() returns trigger
