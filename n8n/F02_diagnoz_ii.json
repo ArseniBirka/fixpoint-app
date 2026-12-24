@@ -1,9 +1,14 @@
 {
+ "updatedAt": "2026-12-23T14:10:45.173Z",
+ "createdAt": "2026-12-23T14:10:45.173Z",
  "id": "FxpF02Diagnoz001",
  "name": "F02 Новая заявка → диагноз ИИ",
+ "description": null,
+ "active": true,
+ "isArchived": false,
  "nodes": [
   {
-   "id": "55761a38-ee3b-44cc-bcc4-8c26abd0b792",
+   "id": "cc0b37aa-1715-4da9-97fa-ec6f87197884",
    "name": "Каждые 30 секунд",
    "type": "n8n-nodes-base.scheduleTrigger",
    "typeVersion": 1.2,
@@ -23,7 +28,7 @@
    }
   },
   {
-   "id": "edff7fde-a0db-4c8b-8b0c-497640ce5346",
+   "id": "a23dc120-24c1-4d2f-9363-e75189be1264",
    "name": "Взять события F02",
    "type": "n8n-nodes-base.httpRequest",
    "typeVersion": 4.2,
@@ -52,7 +57,7 @@
    "notesInFlow": true
   },
   {
-   "id": "1354f7c3-cd32-40c4-88dc-c091f6544649",
+   "id": "184680cb-1495-431a-af55-14b673761cb2",
    "name": "Данные заказа + подсказка",
    "type": "n8n-nodes-base.httpRequest",
    "typeVersion": 4.2,
@@ -79,7 +84,7 @@
    }
   },
   {
-   "id": "9f2bd75f-8284-4b99-8130-5f3d4e266796",
+   "id": "5829f06c-7efd-4195-940e-d4e67feae7d9",
    "name": "Есть фото?",
    "type": "n8n-nodes-base.if",
    "typeVersion": 2,
@@ -96,7 +101,7 @@
      },
      "conditions": [
       {
-       "id": "ee956a0f-c036-4f69-9eff-c55eb8ffb51f",
+       "id": "af5f6de2-ea14-4acd-a58c-dcdbdf65b889",
        "leftValue": "={{ $json.photo_path }}",
        "rightValue": "",
        "operator": {
@@ -112,13 +117,13 @@
    }
   },
   {
-   "id": "bb8c9c3d-2846-42fa-8506-91de37788f51",
+   "id": "2a0507f7-fada-41ca-b969-ad6dd8d20610",
    "name": "Скачать фото поломки",
    "type": "n8n-nodes-base.httpRequest",
    "typeVersion": 4.2,
    "position": [
-    880,
-    180
+    1100,
+    120
    ],
    "parameters": {
     "method": "GET",
@@ -139,10 +144,11 @@
      "id": "evrxJLAp1n33e4Y3",
      "name": "Supabase FixPoint"
     }
-   }
+   },
+   "onError": "continueErrorOutput"
   },
   {
-   "id": "07a61a24-9a37-4a29-accb-ae1b1d3141b4",
+   "id": "46415908-872e-4db6-a186-b26ca312eb6f",
    "name": "Фото в base64",
    "type": "n8n-nodes-base.extractFromFile",
    "typeVersion": 1,
@@ -158,7 +164,7 @@
    }
   },
   {
-   "id": "5fc312f5-02f6-4163-9a5c-1085dd63f403",
+   "id": "82790257-5e0e-4699-83da-90a84323549b",
    "name": "Gemini: диагноз по фото",
    "type": "n8n-nodes-base.httpRequest",
    "typeVersion": 4.2,
@@ -177,7 +183,7 @@
     "sendBody": true,
     "contentType": "json",
     "specifyBody": "json",
-    "jsonBody": "={\n  \"contents\": [{\"parts\": [\n    {\"text\": \"{{ $('Данные заказа + подсказка').item.json.prompt_json }}\"},\n    {\"inline_data\": {\"mime_type\": \"image/jpeg\", \"data\": \"{{ $json.photo_b64 }}\"}}\n  ]}],\n  \"generationConfig\": {\"responseMimeType\": \"application/json\", \"temperature\": 0.2}\n}"
+    "jsonBody": "={\n  \"contents\": [{\"parts\": [\n    {\"text\": \"{{ $('Данные заказа + подсказка').item.json.prompt_json }}\"},\n    {\"inline_data\": {\"mime_type\": \"{{ $('Данные заказа + подсказка').item.json.photo_mime }}\", \"data\": \"{{ $json.photo_b64 }}\"}}\n  ]}],\n  \"generationConfig\": {\"responseMimeType\": \"application/json\", \"temperature\": 0.2}\n}"
    },
    "credentials": {
     "httpHeaderAuth": {
@@ -191,7 +197,7 @@
    "onError": "continueRegularOutput"
   },
   {
-   "id": "800815c5-081a-4b22-8d0a-ef24740b796b",
+   "id": "7d5530ce-cafe-4402-b539-d6cf8090c8c7",
    "name": "Записать диагноз (фото)",
    "type": "n8n-nodes-base.httpRequest",
    "typeVersion": 4.2,
@@ -227,7 +233,7 @@
    }
   },
   {
-   "id": "18194888-2942-45a0-bedf-f562ae512a6a",
+   "id": "051ec681-314a-4900-acf2-822f335ca078",
    "name": "Gemini: диагноз по описанию",
    "type": "n8n-nodes-base.httpRequest",
    "typeVersion": 4.2,
@@ -260,7 +266,7 @@
    "onError": "continueRegularOutput"
   },
   {
-   "id": "76c81cd2-b302-41c9-9791-f2f81da7900b",
+   "id": "cc939220-0461-4979-99fc-ad3eda5b33f1",
    "name": "Записать диагноз",
    "type": "n8n-nodes-base.httpRequest",
    "typeVersion": 4.2,
@@ -294,6 +300,62 @@
      "name": "Supabase FixPoint"
     }
    }
+  },
+  {
+   "id": "31057901-e830-4176-831e-8fbf605ca4f2",
+   "name": "Фото из приложения?",
+   "type": "n8n-nodes-base.if",
+   "typeVersion": 2,
+   "position": [
+    880,
+    20
+   ],
+   "parameters": {
+    "conditions": {
+     "options": {
+      "caseSensitive": true,
+      "leftValue": "",
+      "typeValidation": "loose"
+     },
+     "conditions": [
+      {
+       "id": "cc138cd8-3768-4ff6-bb78-020f4ddd751e",
+       "leftValue": "={{ $json.photo_path }}",
+       "rightValue": "/files/signed/",
+       "operator": {
+        "type": "string",
+        "operation": "startsWith"
+       }
+      }
+     ],
+     "combinator": "and"
+    },
+    "options": {}
+   }
+  },
+  {
+   "id": "087c95a7-e362-453b-a99f-c78352d08246",
+   "name": "Скачать фото из Budibase",
+   "type": "n8n-nodes-base.httpRequest",
+   "typeVersion": 4.2,
+   "position": [
+    1100,
+    -80
+   ],
+   "parameters": {
+    "method": "GET",
+    "url": "=http://host.docker.internal:10000{{ $json.photo_path }}",
+    "options": {
+     "response": {
+      "response": {
+       "responseFormat": "file",
+       "outputPropertyName": "photo"
+      }
+     },
+     "timeout": 30000
+    }
+   },
+   "onError": "continueErrorOutput"
   }
  ],
  "connections": {
@@ -334,7 +396,7 @@
    "main": [
     [
      {
-      "node": "Скачать фото поломки",
+      "node": "Фото из приложения?",
       "type": "main",
       "index": 0
      }
@@ -353,6 +415,13 @@
     [
      {
       "node": "Фото в base64",
+      "type": "main",
+      "index": 0
+     }
+    ],
+    [
+     {
+      "node": "Gemini: диагноз по описанию",
       "type": "main",
       "index": 0
      }
@@ -391,12 +460,58 @@
      }
     ]
    ]
+  },
+  "Фото из приложения?": {
+   "main": [
+    [
+     {
+      "node": "Скачать фото из Budibase",
+      "type": "main",
+      "index": 0
+     }
+    ],
+    [
+     {
+      "node": "Скачать фото поломки",
+      "type": "main",
+      "index": 0
+     }
+    ]
+   ]
+  },
+  "Скачать фото из Budibase": {
+   "main": [
+    [
+     {
+      "node": "Фото в base64",
+      "type": "main",
+      "index": 0
+     }
+    ],
+    [
+     {
+      "node": "Gemini: диагноз по описанию",
+      "type": "main",
+      "index": 0
+     }
+    ]
+   ]
   }
  },
- "active": false,
  "settings": {
   "executionOrder": "v1",
   "timezone": "Asia/Tbilisi"
  },
- "pinData": {}
+ "meta": null,
+ "nodeGroups": [],
+ "versionId": "d6dc6a08-4280-4fa9-9af4-117d3550f932",
+ "activeVersionId": "d6dc6a08-4280-4fa9-9af4-117d3550f932",
+ "versionCounter": 3,
+ "triggerCount": 1,
+ "sourceWorkflowId": null,
+ "tags": [],
+ "versionMetadata": {
+  "name": null,
+  "description": null
+ }
 }

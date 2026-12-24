@@ -1,6 +1,7 @@
 {
  "id": "FxpF04Gotov00001",
- "name": "F04 Смена статуса → сообщение клиенту (ИИ для «Готов»)",
+ "name": "F04 Заказ готов → сообщение клиенту в приложении (ИИ)",
+ "active": true,
  "nodes": [
   {
    "id": "e5df5bba-d297-412e-806d-8fb7b0a7e184",
@@ -178,185 +179,6 @@
      "name": "Supabase FixPoint"
     }
    }
-  },
-  {
-   "id": "f254e923-abb7-4bd3-847b-eaea1367b3a6",
-   "name": "Заказ из Telegram?",
-   "type": "n8n-nodes-base.if",
-   "typeVersion": 2,
-   "position": [
-    1320,
-    200
-   ],
-   "parameters": {
-    "conditions": {
-     "options": {
-      "caseSensitive": true,
-      "leftValue": "",
-      "typeValidation": "loose"
-     },
-     "conditions": [
-      {
-       "id": "7813e882-8e97-4557-b437-d306f71f36f4",
-       "leftValue": "={{ $json.tg_text }}",
-       "rightValue": "",
-       "operator": {
-        "type": "string",
-        "operation": "notEmpty",
-        "singleValue": true
-       }
-      }
-     ],
-     "combinator": "and"
-    },
-    "options": {}
-   }
-  },
-  {
-   "id": "a0e13d4b-cf90-4bd8-a9fb-999560714a7d",
-   "name": "Telegram: клиенту — заберёте или курьер?",
-   "type": "n8n-nodes-base.telegram",
-   "typeVersion": 1.2,
-   "position": [
-    1540,
-    180
-   ],
-   "credentials": {
-    "telegramApi": {
-     "id": "YFjp6nInJwhjJCM1",
-     "name": "Telegram FixPoint"
-    }
-   },
-   "onError": "continueRegularOutput",
-   "parameters": {
-    "chatId": "={{ String($json.tg_chat_id) }}",
-    "text": "={{ $json.tg_text }}",
-    "replyMarkup": "replyKeyboard",
-    "replyKeyboard": {
-     "rows": [
-      {
-       "row": {
-        "buttons": [
-         {
-          "text": "🏢 Заберу сам",
-          "additionalFields": {}
-         }
-        ]
-       }
-      },
-      {
-       "row": {
-        "buttons": [
-         {
-          "text": "🚚 Доставьте курьером",
-          "additionalFields": {}
-         }
-        ]
-       }
-      }
-     ]
-    },
-    "replyKeyboardOptions": {
-     "resize_keyboard": true,
-     "one_time_keyboard": true
-    },
-    "additionalFields": {
-     "appendAttribution": false
-    }
-   }
-  },
-  {
-   "id": "890bfd15-ddb7-4acd-ac48-66e583eacf61",
-   "name": "Текст о новом статусе",
-   "type": "n8n-nodes-base.httpRequest",
-   "typeVersion": 4.2,
-   "position": [
-    660,
-    460
-   ],
-   "parameters": {
-    "method": "POST",
-    "url": "https://stitctqeftjozfsunjqo.supabase.co/rest/v1/rpc/status_notice",
-    "authentication": "genericCredentialType",
-    "genericAuthType": "httpHeaderAuth",
-    "options": {
-     "batching": {
-      "batch": {
-       "batchSize": 1,
-       "batchInterval": 300
-      }
-     }
-    },
-    "sendBody": true,
-    "contentType": "json",
-    "specifyBody": "json",
-    "jsonBody": "={\"p_id\": \"{{ $json.record.id }}\", \"p_status\": \"{{ $json.record.status }}\"}"
-   },
-   "credentials": {
-    "httpHeaderAuth": {
-     "id": "evrxJLAp1n33e4Y3",
-     "name": "Supabase FixPoint"
-    }
-   },
-   "notes": "Диагностика / Ремонт / Выдан",
-   "notesInFlow": true
-  },
-  {
-   "id": "4446a3bf-ed80-4bbb-ae80-9c6240434286",
-   "name": "Telegram клиента подключён?",
-   "type": "n8n-nodes-base.if",
-   "typeVersion": 2,
-   "position": [
-    880,
-    460
-   ],
-   "parameters": {
-    "conditions": {
-     "options": {
-      "caseSensitive": true,
-      "leftValue": "",
-      "typeValidation": "loose"
-     },
-     "conditions": [
-      {
-       "id": "c56815db-39ff-4991-988c-082b70cecc00",
-       "leftValue": "={{ $json.chat_id }}",
-       "rightValue": "",
-       "operator": {
-        "type": "string",
-        "operation": "notEmpty",
-        "singleValue": true
-       }
-      }
-     ],
-     "combinator": "and"
-    },
-    "options": {}
-   }
-  },
-  {
-   "id": "4a0373f8-bc97-4ae2-b478-3465fdd1b89b",
-   "name": "Telegram: статус клиенту",
-   "type": "n8n-nodes-base.telegram",
-   "typeVersion": 1.2,
-   "position": [
-    1100,
-    440
-   ],
-   "credentials": {
-    "telegramApi": {
-     "id": "YFjp6nInJwhjJCM1",
-     "name": "Telegram FixPoint"
-    }
-   },
-   "onError": "continueRegularOutput",
-   "parameters": {
-    "chatId": "={{ String($json.chat_id) }}",
-    "text": "={{ $json.text }}",
-    "additionalFields": {
-     "appendAttribution": false
-    }
-   }
   }
  ],
  "connections": {
@@ -391,13 +213,7 @@
       "index": 0
      }
     ],
-    [
-     {
-      "node": "Текст о новом статусе",
-      "type": "main",
-      "index": 0
-     }
-    ]
+    []
    ]
   },
   "Факты заказа + подсказка": {
@@ -424,50 +240,10 @@
   },
   "Сохранить и показать клиенту": {
    "main": [
-    [
-     {
-      "node": "Заказ из Telegram?",
-      "type": "main",
-      "index": 0
-     }
-    ]
-   ]
-  },
-  "Заказ из Telegram?": {
-   "main": [
-    [
-     {
-      "node": "Telegram: клиенту — заберёте или курьер?",
-      "type": "main",
-      "index": 0
-     }
-    ]
-   ]
-  },
-  "Текст о новом статусе": {
-   "main": [
-    [
-     {
-      "node": "Telegram клиента подключён?",
-      "type": "main",
-      "index": 0
-     }
-    ]
-   ]
-  },
-  "Telegram клиента подключён?": {
-   "main": [
-    [
-     {
-      "node": "Telegram: статус клиенту",
-      "type": "main",
-      "index": 0
-     }
-    ]
+    []
    ]
   }
  },
- "active": false,
  "settings": {
   "executionOrder": "v1",
   "timezone": "Asia/Tbilisi"
