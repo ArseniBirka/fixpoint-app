@@ -3,7 +3,7 @@
  "name": "F04 Смена статуса → сообщение клиенту (ИИ для «Готов»)",
  "nodes": [
   {
-   "id": "3ba24b9f-d01c-4abc-b09a-65c7166444b7",
+   "id": "34308d1d-8da4-430b-aac5-972a618b182e",
    "name": "Каждые 60 секунд",
    "type": "n8n-nodes-base.scheduleTrigger",
    "typeVersion": 1.2,
@@ -23,7 +23,7 @@
    }
   },
   {
-   "id": "1f46b586-69e4-4da4-a8a9-571eb4982889",
+   "id": "7135f670-cdc3-42e1-a817-7c14c65a93e6",
    "name": "Взять события F04",
    "type": "n8n-nodes-base.httpRequest",
    "typeVersion": 4.2,
@@ -52,7 +52,7 @@
    "notesInFlow": true
   },
   {
-   "id": "9f6075da-a89c-41c5-ada9-b256a93d6727",
+   "id": "8b4c2b8e-e719-4436-b86c-1bc6d465154e",
    "name": "Статус «Готов»?",
    "type": "n8n-nodes-base.if",
    "typeVersion": 2,
@@ -69,7 +69,7 @@
      },
      "conditions": [
       {
-       "id": "8e13d7bc-be67-484b-83ad-1842658d370c",
+       "id": "b3dfe384-8732-4533-a56a-855069d1da6f",
        "leftValue": "={{ $json.record.status }}",
        "rightValue": "Готов",
        "operator": {
@@ -84,7 +84,7 @@
    }
   },
   {
-   "id": "c8b783f5-aa37-4abb-9fd5-2c7d3326ef4b",
+   "id": "2692ef1d-3e68-4f82-91be-aa4e10a852b7",
    "name": "Факты заказа + подсказка",
    "type": "n8n-nodes-base.httpRequest",
    "typeVersion": 4.2,
@@ -111,7 +111,7 @@
    }
   },
   {
-   "id": "9a788cea-b327-4416-8520-da7e59126ca8",
+   "id": "552d3e06-c1f9-4cac-b3a0-cae8fc34212c",
    "name": "Gemini: сообщение клиенту",
    "type": "n8n-nodes-base.httpRequest",
    "typeVersion": 4.2,
@@ -144,7 +144,7 @@
    "onError": "continueRegularOutput"
   },
   {
-   "id": "d4819d64-afc1-4d78-8dd8-9127a933941b",
+   "id": "4e457962-04b4-4a1f-92dc-f0bf0d57c3bb",
    "name": "Сохранить и показать клиенту",
    "type": "n8n-nodes-base.httpRequest",
    "typeVersion": 4.2,
@@ -180,7 +180,7 @@
    }
   },
   {
-   "id": "dad5ce59-55a7-4b3d-b1c0-f006036e8a32",
+   "id": "986aed5f-000f-49d5-88dc-f0994473582a",
    "name": "Заказ из Telegram?",
    "type": "n8n-nodes-base.if",
    "typeVersion": 2,
@@ -197,7 +197,7 @@
      },
      "conditions": [
       {
-       "id": "165f813d-871a-4ba9-bf44-a24cfe2d4875",
+       "id": "8c905d38-e3f0-4044-97b1-c63475b7621d",
        "leftValue": "={{ $json.tg_text }}",
        "rightValue": "",
        "operator": {
@@ -213,7 +213,7 @@
    }
   },
   {
-   "id": "43fb03a8-cca5-43b6-ba76-a312c30e6561",
+   "id": "d182bdaa-26c0-4500-ad85-55c5e44c89d6",
    "name": "Telegram: клиенту — заберёте или курьер?",
    "type": "n8n-nodes-base.telegram",
    "typeVersion": 1.2,
@@ -266,7 +266,7 @@
    }
   },
   {
-   "id": "ff0a663f-9c4e-43d6-b42a-f1ac65706e73",
+   "id": "65ae54bb-17b6-4cda-b467-cb08a006ff78",
    "name": "Текст о новом статусе",
    "type": "n8n-nodes-base.httpRequest",
    "typeVersion": 4.2,
@@ -283,7 +283,7 @@
     "sendBody": true,
     "contentType": "json",
     "specifyBody": "json",
-    "jsonBody": "={\"p_id\": \"{{ $json.record.id }}\"}"
+    "jsonBody": "={\"p_id\": \"{{ $json.record.id }}\", \"p_status\": \"{{ $json.record.status }}\"}"
    },
    "credentials": {
     "httpHeaderAuth": {
@@ -295,7 +295,7 @@
    "notesInFlow": true
   },
   {
-   "id": "2fcfb875-4752-4ab8-8b9b-428774cd9d43",
+   "id": "0817e0bc-686d-4098-a698-6270bf5413e7",
    "name": "Telegram клиента подключён?",
    "type": "n8n-nodes-base.if",
    "typeVersion": 2,
@@ -312,7 +312,7 @@
      },
      "conditions": [
       {
-       "id": "ce8410be-6278-46a2-8fd2-d1e4fe74f188",
+       "id": "f50023a9-0d2a-40d7-8983-0083e57d5627",
        "leftValue": "={{ $json.chat_id }}",
        "rightValue": "",
        "operator": {
@@ -328,7 +328,7 @@
    }
   },
   {
-   "id": "473b2fb8-01ef-47b1-9ffb-851a23fb9451",
+   "id": "43594a8b-099d-4455-a290-92540a7bebdf",
    "name": "Telegram: статус клиенту",
    "type": "n8n-nodes-base.telegram",
    "typeVersion": 1.2,

@@ -101,12 +101,15 @@ $b$Получите новый в приложении: клиентам — «�
 end $do$;
 
 -- 3. Уведомление о статусе (F04 для всех статусов, кроме «Готов», который пишет ИИ)
-create or replace function status_notice(p_id text) returns jsonb
+drop function if exists status_notice(text);
+create or replace function status_notice(p_id text, p_status text default null) returns jsonb
 language plpgsql security definer set search_path = public as $$
 declare o orders; v_dev text; v_text text;
 begin
   select * into o from orders where id = p_id;
   if not found then return jsonb_build_object('chat_id', null); end if;
+  -- текст по статусу из события, а не по текущему (события обрабатываются с задержкой до минуты)
+  o.status := coalesce(nullif(p_status, ''), o.status);
   select trim(coalesce(brand, '') || ' ' || model) into v_dev from devices where id = o.device_id;
   v_text := case o.status
     when 'Диагностика' then '🔍 Заказ ' || o.id || ': мастер начал диагностику (' || coalesce(v_dev, 'устройство')
@@ -129,8 +132,8 @@ begin
   values ('F04', 'Успех', o.id, 'Клиенту отправлен статус «' || o.status || '»');
   return jsonb_build_object('chat_id', o.tg_chat_id::text, 'text', v_text);
 end $$;
-revoke all on function status_notice(text) from public, anon, authenticated;
-grant execute on function status_notice(text) to service_role;
+revoke all on function status_notice(text, text) from public, anon, authenticated;
+grant execute on function status_notice(text, text) to service_role;
 
 -- F04 теперь на любую смену статуса (кроме возврата в «Принят»)
 create or replace function trg_orders_flows() returns trigger
